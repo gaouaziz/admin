@@ -84,7 +84,7 @@
         <div class="modal-body">
           <div v-if="documentsError" class="inline-error" role="alert">{{ documentsError }}</div>
           <div class="upload-panel"><span class="upload-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-4 4 4-4 4 4"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg></span><div class="upload-copy"><strong>Téléverser un document</strong><small>PDF, JPG, PNG ou WEBP · 12 Mo maximum</small></div><input ref="documentInput" class="sr-only" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" @change="uploadDocument" /><button class="secondary-btn" type="button" :disabled="uploading" @click="documentInput?.click()"><span v-if="uploading" class="button-spinner dark-spinner"></span>{{ uploading ? 'Envoi en cours…' : 'Choisir un fichier' }}</button></div>
-          <div v-if="selectedDocuments.length" class="document-list"><div class="document-list-title">DOCUMENTS AJOUTÉS <span>{{ selectedDocuments.length }}</span></div><div v-for="document in selectedDocuments" :key="document.id" class="document-row"><span class="file-type-icon">{{ document.contentType === 'application/pdf' ? 'PDF' : 'IMG' }}</span><span class="document-copy"><a :href="document.url" target="_blank" rel="noopener noreferrer">{{ document.fileName }}</a><small>{{ formatSize(document.size) }} · {{ formatDate(document.uploadedAt) }}</small></span><button v-if="user?.role !== 'EMPLOYEE'" class="icon-btn delete-icon" type="button" :aria-label="`Supprimer ${document.fileName}`" title="Supprimer le document" @click="removeDocument(document)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div></div>
+          <div v-if="selectedDocuments.length" class="document-list"><div class="document-list-title">DOCUMENTS AJOUTÉS <span>{{ selectedDocuments.length }}</span></div><div v-for="document in selectedDocuments" :key="document.id" class="document-row"><span class="file-type-icon">{{ document.contentType === 'application/pdf' ? 'PDF' : 'IMG' }}</span><span class="document-copy"><a :href="document.url" target="_blank" rel="noopener noreferrer">{{ document.fileName }}</a><small>{{ formatSize(document.size) }} · {{ formatDate(document.uploadedAt) }}</small></span><button v-if="user?.role !== 'EMPLOYEE'" class="icon-btn delete-icon" type="button" :aria-label="`Supprimer ${document.fileName}`" title="Supprimer le document" @click="openDocumentDeleteConfirmation(document)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div></div>
           <div v-else class="documents-empty"><span class="empty-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></span><strong>Aucun document pour le moment</strong><small>Les documents ajoutés s’afficheront ici.</small></div>
         </div>
         <div class="modal-foot"><button class="secondary-btn" type="button" @click="closeDocuments">Terminé</button></div>
@@ -99,6 +99,17 @@
           <p class="confirmation-message">Voulez-vous vraiment supprimer <strong>{{ deleteClient.name }}</strong> du répertoire clients ? Cette action est irréversible.</p>
         </div>
         <div class="modal-foot"><button class="secondary-btn" type="button" :disabled="deletingClient" @click="closeDeleteConfirmation">Annuler</button><button class="danger-btn" type="button" :disabled="deletingClient" @click="confirmRemoveClient"><span v-if="deletingClient" class="button-spinner"></span>{{ deletingClient ? 'Suppression…' : 'Supprimer le client' }}</button></div>
+      </section>
+    </div>
+
+    <div v-if="deleteDocument" class="modal-backdrop" @click.self="closeDocumentDeleteConfirmation">
+      <section class="modal-card confirmation-modal" role="dialog" aria-modal="true" aria-labelledby="delete-document-title">
+        <div class="modal-head"><div><h2 id="delete-document-title">Confirmation</h2><p>Suppression définitive du document</p></div><button class="modal-close" type="button" aria-label="Fermer" :disabled="deletingDocument" @click="closeDocumentDeleteConfirmation">×</button></div>
+        <div class="modal-body">
+          <div v-if="deleteDocumentError" class="inline-error" role="alert">{{ deleteDocumentError }}</div>
+          <p class="confirmation-message">Voulez-vous vraiment supprimer <strong>{{ deleteDocument.fileName }}</strong> ? Cette action est irréversible.</p>
+        </div>
+        <div class="modal-foot"><button class="secondary-btn" type="button" :disabled="deletingDocument" @click="closeDocumentDeleteConfirmation">Annuler</button><button class="danger-btn" type="button" :disabled="deletingDocument" @click="confirmRemoveDocument"><span v-if="deletingDocument" class="button-spinner"></span>{{ deletingDocument ? 'Suppression…' : 'Supprimer le document' }}</button></div>
       </section>
     </div>
   </div>
@@ -163,6 +174,9 @@ const documentsError = ref('')
 const deleteClient = ref<ClientRecord | null>(null)
 const deletingClient = ref(false)
 const deleteClientError = ref('')
+const deleteDocument = ref<ClientDocument | null>(null)
+const deletingDocument = ref(false)
+const deleteDocumentError = ref('')
 const documentInput = ref<HTMLInputElement | null>(null)
 const blankForm = (): ClientForm => ({ name: '', phone: '', email: '', clientType: '', nationalityLanguage: '', driversLicenseNumber: '', idCardPassportNumber: '', licenseExpiryDate: '', source: 'BACKOFFICE', clientStatus: '', notes: '' })
 const form = reactive<ClientForm>(blankForm())
@@ -321,15 +335,30 @@ async function uploadDocument(event: Event) {
     input.value = ''
   }
 }
-async function removeDocument(document: ClientDocument) {
-  if (!documentsClientId.value || !window.confirm(`Supprimer ${document.fileName}?`)) return
-  documentsError.value = ''
+function openDocumentDeleteConfirmation(document: ClientDocument) {
+  deleteDocument.value = document
+  deleteDocumentError.value = ''
+}
+function closeDocumentDeleteConfirmation() {
+  if (deletingDocument.value) return
+  deleteDocument.value = null
+  deleteDocumentError.value = ''
+}
+async function confirmRemoveDocument() {
+  const document = deleteDocument.value
+  const clientId = documentsClientId.value
+  if (!document || !clientId || deletingDocument.value) return
+  deletingDocument.value = true
+  deleteDocumentError.value = ''
   try {
-    await $fetch(`/api/clients/${documentsClientId.value}/documents/${document.id}`, { method: 'DELETE' })
+    await $fetch(`/api/clients/${clientId}/documents/${document.id}`, { method: 'DELETE' })
+    deleteDocument.value = null
     await refresh()
   } catch (cause: unknown) {
     const requestError = cause as { data?: { statusMessage?: string }; statusMessage?: string }
-    documentsError.value = requestError.data?.statusMessage || requestError.statusMessage || 'Impossible de supprimer ce document.'
+    deleteDocumentError.value = requestError.data?.statusMessage || requestError.statusMessage || 'Impossible de supprimer ce document.'
+  } finally {
+    deletingDocument.value = false
   }
 }
 function formatSize(size: number) {
