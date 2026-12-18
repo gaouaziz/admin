@@ -4,7 +4,12 @@ export default defineEventHandler(async (event) => {
   const body = await readBody<{ email?: unknown; password?: unknown }>(event)
   const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : ''
   const password = typeof body?.password === 'string' ? body.password : ''
-  const manager = email ? await prisma.manager.findUnique({ where: { email } }) : null
+  const manager = email
+    ? await prisma.manager.findUnique({ where: { email } }).catch((error: unknown) => {
+        console.error('login db error', error)
+        throw error
+      })
+    : null
   if (!manager?.active || !manager.verifiedAt || !manager.passwordHash || !(await verifyPassword(manager.passwordHash, password))) {
     throw createError({ statusCode: 401, statusMessage: 'Adresse e-mail ou mot de passe invalide.' })
   }
