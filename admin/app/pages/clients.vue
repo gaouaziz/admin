@@ -45,7 +45,7 @@
               <td><span class="status-pill" :class="statusClass(client.clientStatus)">{{ displayStatus(client.clientStatus) }}</span></td>
               <td>{{ formatDate(client.licenseExpiryDate) }}</td>
               <td>{{ formatDate(client.createdAt) }}</td>
-              <td><div class="row-actions"><button class="icon-btn" type="button" :aria-label="`Gérer les documents de ${client.name}`" title="Gérer les documents" @click="openDocuments(client)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg></button><button class="icon-btn" type="button" :aria-label="`Modifier ${client.name}`" title="Modifier le client" @click="openModifier(client)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z"/></svg></button><button v-if="user?.role !== 'EMPLOYEE'" class="icon-btn delete-icon" type="button" :aria-label="`Supprimer ${client.name}`" title="Supprimer le client" @click="removeClient(client)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div></td>
+              <td><div class="row-actions"><button class="icon-btn" type="button" :aria-label="`Gérer les documents de ${client.name}`" title="Gérer les documents" @click="openDocuments(client)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg></button><button class="icon-btn" type="button" :aria-label="`Modifier ${client.name}`" title="Modifier le client" @click="openModifier(client)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z"/></svg></button><button v-if="user?.role !== 'EMPLOYEE'" class="icon-btn delete-icon" type="button" :aria-label="`Supprimer ${client.name}`" title="Supprimer le client" @click="openDeleteConfirmation(client)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div></td>
             </tr>
           </tbody>
         </table>
@@ -88,6 +88,17 @@
           <div v-else class="documents-empty"><span class="empty-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></span><strong>Aucun document pour le moment</strong><small>Les documents ajoutés s’afficheront ici.</small></div>
         </div>
         <div class="modal-foot"><button class="secondary-btn" type="button" @click="closeDocuments">Terminé</button></div>
+      </section>
+    </div>
+
+    <div v-if="deleteClient" class="modal-backdrop" @click.self="closeDeleteConfirmation">
+      <section class="modal-card confirmation-modal" role="dialog" aria-modal="true" aria-labelledby="delete-client-title">
+        <div class="modal-head"><div><h2 id="delete-client-title">Confirmation</h2><p>Suppression définitive du client</p></div><button class="modal-close" type="button" aria-label="Fermer" :disabled="deletingClient" @click="closeDeleteConfirmation">×</button></div>
+        <div class="modal-body">
+          <div v-if="deleteClientError" class="inline-error" role="alert">{{ deleteClientError }}</div>
+          <p class="confirmation-message">Voulez-vous vraiment supprimer <strong>{{ deleteClient.name }}</strong> du répertoire clients ? Cette action est irréversible.</p>
+        </div>
+        <div class="modal-foot"><button class="secondary-btn" type="button" :disabled="deletingClient" @click="closeDeleteConfirmation">Annuler</button><button class="danger-btn" type="button" :disabled="deletingClient" @click="confirmRemoveClient"><span v-if="deletingClient" class="button-spinner"></span>{{ deletingClient ? 'Suppression…' : 'Supprimer le client' }}</button></div>
       </section>
     </div>
   </div>
@@ -149,6 +160,9 @@ const editingId = ref<string | null>(null)
 const documentsClientId = ref<string | null>(null)
 const uploading = ref(false)
 const documentsError = ref('')
+const deleteClient = ref<ClientRecord | null>(null)
+const deletingClient = ref(false)
+const deleteClientError = ref('')
 const documentInput = ref<HTMLInputElement | null>(null)
 const blankForm = (): ClientForm => ({ name: '', phone: '', email: '', clientType: '', nationalityLanguage: '', driversLicenseNumber: '', idCardPassportNumber: '', licenseExpiryDate: '', source: 'BACKOFFICE', clientStatus: '', notes: '' })
 const form = reactive<ClientForm>(blankForm())
@@ -253,13 +267,29 @@ async function saveClient() {
     saving.value = false
   }
 }
-async function removeClient(client: ClientRecord) {
-  if (!window.confirm(`Supprimer ${client.name} du répertoire clients ? Cette action est irréversible.`)) return
+function openDeleteConfirmation(client: ClientRecord) {
+  deleteClient.value = client
+  deleteClientError.value = ''
+}
+function closeDeleteConfirmation() {
+  if (deletingClient.value) return
+  deleteClient.value = null
+  deleteClientError.value = ''
+}
+async function confirmRemoveClient() {
+  const client = deleteClient.value
+  if (!client || deletingClient.value) return
+  deletingClient.value = true
+  deleteClientError.value = ''
   try {
     await $fetch(`/api/clients/${client.id}`, { method: 'DELETE' })
+    deleteClient.value = null
     await refresh()
-  } catch {
-    window.alert('Impossible de supprimer ce client. Veuillez réessayer.')
+  } catch (cause: unknown) {
+    const requestError = cause as { data?: { statusMessage?: string }; statusMessage?: string }
+    deleteClientError.value = requestError.data?.statusMessage || requestError.statusMessage || 'Impossible de supprimer ce client. Veuillez réessayer.'
+  } finally {
+    deletingClient.value = false
   }
 }
 function openDocuments(client: ClientRecord) {
@@ -316,4 +346,5 @@ function formatSize(size: number) {
 .icon-btn{width:29px;height:29px;display:grid;place-items:center;border:1px solid transparent;border-radius:6px;background:transparent;color:#77857c}.icon-btn:hover{border-color:#e5ebe6;background:#f6f9f6;color:#a87500}.icon-btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .page-heading-row{display:flex;align-items:flex-end;justify-content:space-between;gap:18px}.page-heading-row .page-title{margin-top:8px}.add-client{margin-bottom:3px}.add-client svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.client-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:25px 0 22px}.stat-card{padding:16px 18px;min-height:107px}.stat-top{display:flex;align-items:center;justify-content:space-between}.stat-icon{width:26px;height:26px;border-radius:7px;background:#f1f3f2;color:#77857c;display:grid;place-items:center}.stat-icon.green{background:#fff3cc;color:#b78300}.stat-icon.amber{background:#fff5e6;color:#bc812d}.stat-icon svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.directory-panel{overflow:hidden}.directory-toolbar{padding:18px 19px;display:flex;align-items:center;justify-content:space-between;gap:18px}.directory-toolbar h2{font:700 15px Manrope,sans-serif;margin:0 0 4px;letter-spacing:-.2px}.directory-toolbar p{font-size:11px;color:#8b9690;margin:0}.table-tools{display:flex;align-items:center;gap:8px}.search-box,.filter-select{height:34px;border:1px solid #e8ece9;border-radius:7px;background:#fff;display:flex;align-items:center}.search-box{gap:7px;padding:0 9px;width:196px}.search-box svg{width:14px;height:14px;flex:none;fill:none;stroke:#9aa49e;stroke-width:1.7;stroke-linecap:round}.search-box input{width:100%;border:0;outline:0;font-size:12px;color:#37463d;background:transparent}.search-box input::placeholder{color:#abb4ae}.filter-select{position:relative;width:116px}.filter-select select{width:100%;height:100%;appearance:none;border:0;outline:0;background:transparent;padding:0 25px 0 10px;color:#66746b;font-size:11px;cursor:pointer}.filter-select svg{position:absolute;right:8px;width:12px;height:12px;fill:none;stroke:#8b968f;stroke-width:1.8;pointer-events:none}.stat-top .stat-label{letter-spacing:.7px}.stat-value{line-height:1}.client-cell{display:flex;align-items:center;gap:9px}.client-avatar{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:#8c6800;font-size:11px;font-weight:700}.client-name,.contact-cell{display:grid;gap:4px}.client-name strong{font-size:12px;font-weight:600;color:#2d3c33}.client-name small,.contact-cell small{font-size:11px;color:#9aa49e}.contact-cell span{font-size:12px;color:#59685f}.row-actions{display:flex;justify-content:flex-end;gap:2px}.delete-icon:hover{background:#fff0ee;color:#b74338}.table-footer{border-top:1px solid #f0f2f0;padding:12px 15px;display:flex;justify-content:space-between;align-items:center;color:#919b95;font-size:11px}.table-footer strong{color:#5b6a60;font-weight:600}.footer-note{display:flex;align-items:center;gap:6px}.footer-dot{width:6px;height:6px;border-radius:50%;background:#d49a00}.loading-state{height:220px;display:flex;align-items:center;justify-content:center;gap:9px;color:#87938b;font-size:13px}.spinner,.button-spinner{width:15px;height:15px;border:2px solid #f4dfad;border-top-color:#b78300;border-radius:50%;animation:spin .7s linear infinite}.button-spinner{width:12px;height:12px;border-color:#ffffff70;border-top-color:#fff}@keyframes spin{to{transform:rotate(360deg)}}.load-error{display:flex;align-items:flex-start;gap:13px;padding:36px 28px;color:#46564c}.error-symbol{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:#fff0ee;color:#b74338;font-weight:700}.load-error strong{font-size:14px}.load-error p{font-size:12px;color:#87938b;margin:6px 0 13px}.load-error .secondary-btn{font-size:12px;padding:8px 11px}.empty-state{padding:42px 20px}.empty-state h3{font-size:15px}.empty-state p{font-size:12px}.empty-state .primary-btn{font-size:12px;padding:9px 12px}.required{color:#bf5146}.notes-field{resize:vertical;min-height:80px}.inline-error{margin-bottom:16px}.has-error{margin-top:0}.modal-foot .primary-btn{min-width:117px}.modal-foot button:disabled{opacity:.65;cursor:wait}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}@media(max-width:800px){.directory-toolbar{align-items:flex-start;flex-direction:column}.table-tools{width:100%}.search-box{flex:1}.client-stats{gap:8px}.stat-card{padding:14px}.stat-meta{font-size:10px}}@media(max-width:560px){.page-heading-row{align-items:flex-start;flex-direction:column}.add-client{align-self:stretch}.client-stats{grid-template-columns:1fr 1fr}.client-stats .stat-card:last-child{grid-column:1/-1}.directory-toolbar{padding:15px}.table-tools{align-items:stretch;flex-direction:column}.filter-select{width:100%;height:34px}.search-box{width:100%;height:36px}.data-table th,.data-table td{padding:0 10px}.modal-backdrop{padding:9px}.modal-head,.modal-body{padding-left:17px;padding-right:17px}.modal-foot{padding:12px 17px 17px}}
 .documents-modal{width:min(100%,540px)}.upload-panel{display:flex;align-items:center;gap:11px;padding:13px;border:1px dashed #ead69e;border-radius:9px;background:#f9fbf9}.upload-symbol{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:9px;background:#fff3cc;color:#a87500}.upload-symbol svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.upload-copy{flex:1;display:grid;gap:4px}.upload-copy strong{font-size:12px;color:#36473c}.upload-copy small{font-size:11px;color:#87938b}.upload-panel .secondary-btn{font-size:12px;padding:8px 10px}.dark-spinner{border-color:#f4dfad;border-top-color:#b78300}.document-list{margin-top:20px}.document-list-title{display:flex;justify-content:space-between;color:#8a968e;font-size:11px;font-weight:700;letter-spacing:.8px;margin:0 1px 8px}.document-list-title span{color:#8c6800}.document-row{display:flex;align-items:center;gap:10px;min-height:54px;border-bottom:1px solid #eef1ee}.document-row:last-child{border-bottom:0}.file-type-icon{width:30px;height:32px;display:grid;place-items:center;border-radius:7px;background:#fff7e3;color:#8c6800;font-size:10px;font-weight:700}.document-copy{flex:1;min-width:0;display:grid;gap:4px}.document-copy a{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#315d43;font-size:12px;font-weight:600}.document-copy a:hover{text-decoration:underline}.document-copy small{font-size:11px;color:#909b94}.documents-empty{display:grid;justify-items:center;gap:7px;padding:26px 0 18px}.documents-empty .empty-icon{margin:0}.documents-empty strong{font-size:12px;color:#5a685f}.documents-empty small{font-size:11px;color:#929d96}.storage-note{margin:15px 0 0;padding:10px 11px;border-radius:7px;background:#f5f7f5;color:#78857c;font-size:11px;line-height:1.55}.storage-note strong{color:#536b59}.upload-panel button:disabled{opacity:.65;cursor:wait}
+.confirmation-modal{width:min(100%,460px)}.confirmation-message{margin:0;color:#66736a;font-size:13px;line-height:1.65}.confirmation-message strong{color:#34463a}.danger-btn{min-height:36px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 13px;border:1px solid #b74338;border-radius:7px;background:#b74338;color:#fff;font:inherit;font-size:12px;font-weight:600;cursor:pointer}.danger-btn:hover:not(:disabled){background:#a63830}.danger-btn:disabled{opacity:.65;cursor:wait}.modal-close:disabled{opacity:.55;cursor:wait}
 </style>
