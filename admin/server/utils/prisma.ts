@@ -23,7 +23,11 @@ function getDatabaseUrl() {
   return url.toString()
 }
 
-const adapter = new PrismaPg({ connectionString: getDatabaseUrl() })
+const ca = process.env.PG_CA_CERT?.replace(/\\n/g, '\n')
+const adapter = new PrismaPg({
+  connectionString: getDatabaseUrl(),
+  ...(ca ? { ssl: { ca, rejectUnauthorized: true } } : {}),
+})
 
 export const prisma = globalForPrisma.prisma ?? new PrismaClient({ adapter })
 
