@@ -34,7 +34,7 @@
         <div class="empty-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.25"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M16 5.5a3.25 3.25 0 0 1 0 6.25M17 14a5 5 0 0 1 3.5 4.75"/></svg></div>
         <h3>{{ search || statusFilter || clientTypeFilter || licenseFilter ? 'Aucun client ne correspond à vos filtres' : 'Votre répertoire est prêt' }}</h3>
         <p>{{ search || statusFilter || clientTypeFilter || licenseFilter ? 'Modifiez ou effacez vos filtres pour voir d’autres clients.' : 'Ajoutez votre premier client pour commencer à créer votre répertoire.' }}</p>
-        <button v-if="search || statusFilter || clientTypeFilter || licenseFilter" class="secondary-btn" type="button" @click="search = ''; statusFilter = ''; clientTypeFilter = ''; licenseFilter = ''">Effacer les filtres</button>
+        <button v-if="search || statusFilter || clientTypeFilter || licenseFilter" class="secondary-btn" type="button" @click="clearClientFilters">Effacer les filtres</button>
         <button v-else class="primary-btn" type="button" @click="openCreate">Ajouter votre premier client</button>
       </div>
       <div v-else class="table-scroll">
@@ -172,13 +172,14 @@ const { data: clients, pending, error, refresh } = await useFetch<ClientRecord[]
   server: false,
   default: () => [],
 })
+const route = useRoute()
 const clientsRefreshRequest = useState<number>('clients-refresh-request', () => 0)
 const hasVisitedClients = useState('clients-page-visited', () => false)
 const { user } = useUserSession()
-const search = ref('')
-const statusFilter = ref('')
-const clientTypeFilter = ref('')
-const licenseFilter = ref('')
+const search = ref(typeof route.query.search === 'string' ? route.query.search : '')
+const statusFilter = ref(typeof route.query.status === 'string' ? route.query.status : '')
+const clientTypeFilter = ref(typeof route.query.type === 'string' ? route.query.type : '')
+const licenseFilter = ref(typeof route.query.license === 'string' ? route.query.license : '')
 const currentPage = ref(1)
 const pageSize = ref(10)
 type ClientSortKey = 'name' | 'licenseExpiryDate' | 'createdAt'
@@ -203,9 +204,16 @@ const blankForm = (): ClientForm => ({ name: '', phone: '', email: '', clientTyp
 const form = reactive<ClientForm>(blankForm())
 
 watch(clientsRefreshRequest, () => { void refresh() })
+watch(() => route.query, (query) => {
+  search.value = typeof query.search === 'string' ? query.search : ''
+  statusFilter.value = typeof query.status === 'string' ? query.status : ''
+  clientTypeFilter.value = typeof query.type === 'string' ? query.type : ''
+  licenseFilter.value = typeof query.license === 'string' ? query.license : ''
+}, { deep: true })
 onMounted(() => {
   if (hasVisitedClients.value) void refresh()
   hasVisitedClients.value = true
+  if (route.query.action === 'create') openCreate()
 })
 
 const filteredClients = computed(() => (clients.value ?? []).filter((client) => {
@@ -213,7 +221,7 @@ const filteredClients = computed(() => (clients.value ?? []).filter((client) => 
   const matchesSearch = !term || [client.name, client.email, client.phone].some((value) => value?.toLowerCase().includes(term))
   const matchesStatus = !statusFilter.value || (client.clientStatus ?? '').toUpperCase() === statusFilter.value
   const matchesType = !clientTypeFilter.value || (client.clientType ?? '').toUpperCase() === clientTypeFilter.value.toUpperCase()
-  const matchesLicense = licenseFilter.value !== 'EXPIRED' || licenseExpiryState(client.licenseExpiryDate) === 'expired'
+  const matchesLicense = !licenseFilter.value || (licenseFilter.value === 'EXPIRED' && licenseExpiryState(client.licenseExpiryDate) === 'expired') || (licenseFilter.value === 'SOON' && licenseExpiryState(client.licenseExpiryDate) === 'soon')
   return matchesSearch && matchesStatus && matchesType && matchesLicense
 }).sort((a, b) => compareClients(a, b)))
 const totalPages = computed(() => Math.max(1, Math.ceil(filteredClients.value.length / pageSize.value)))
@@ -238,6 +246,13 @@ const selectedDocuments = computed(() => {
 function setClientStatusFilter(status: string) {
   statusFilter.value = statusFilter.value === status ? '' : status
   licenseFilter.value = ''
+}
+function clearClientFilters() {
+  search.value = ''
+  statusFilter.value = ''
+  clientTypeFilter.value = ''
+  licenseFilter.value = ''
+  if (Object.keys(route.query).length) void navigateTo('/clients', { replace: true })
 }
 function openClientDetails(client: ClientRecord) {
   detailsClient.value = client
