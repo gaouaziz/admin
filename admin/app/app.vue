@@ -7,8 +7,8 @@
       <div class="nav-label">ESPACE DE TRAVAIL</div>
       <nav class="main-nav" aria-label="Navigation principale">
         <NuxtLink to="/" class="nav-link"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg><span>Vue d’ensemble</span></NuxtLink>
-        <NuxtLink to="/clients" class="nav-link"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.25"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M16 5.5a3.25 3.25 0 0 1 0 6.25M17 14a5 5 0 0 1 3.5 4.75"/></svg><span>Clients</span><span class="nav-count">01</span></NuxtLink>
-        <NuxtLink v-if="user?.role === 'ADMIN'" to="/managers" class="nav-link"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M17 8v6m-3-3h6"/></svg><span>Équipe</span></NuxtLink>
+        <NuxtLink to="/clients" class="nav-link" @click="clickClientsTab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.25"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M16 5.5a3.25 3.25 0 0 1 0 6.25M17 14a5 5 0 0 1 3.5 4.75"/></svg><span>Clients</span><span class="nav-count">01</span></NuxtLink>
+        <NuxtLink v-if="user?.role === 'ADMIN'" to="/managers" class="nav-link" @click="clickManagersTab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M17 8v6m-3-3h6"/></svg><span>Équipe</span></NuxtLink>
       </nav>
       <div class="sidebar-bottom">
         <div class="profile-row"><span class="profile-avatar">{{ user?.name?.slice(0, 1).toUpperCase() }}</span><span class="profile-copy"><strong>{{ user?.name }}</strong><small>{{ roleLabel }}</small></span><button class="profile-menu" type="button" title="Se déconnecter" aria-label="Se déconnecter" @click="logout">↪</button></div>
@@ -24,9 +24,17 @@
 
 <script setup lang="ts">
 const route = useRoute()
+const clientsRefreshRequest = useState('clients-refresh-request', () => 0)
+const managersRefreshRequest = useState('managers-refresh-request', () => 0)
 const { user, clear } = useUserSession()
 const isAuthPage = computed(() => ['/login', '/forgot-password', '/activate', '/reset-password'].includes(route.path))
 const roleLabel = computed(() => ({ ADMIN: 'Administrateur', MANAGER: 'Responsable', EMPLOYEE: 'Employé' }[String(user.value?.role)] || ''))
+function clickClientsTab() {
+  clientsRefreshRequest.value += 1
+}
+function clickManagersTab() {
+  managersRefreshRequest.value += 1
+}
 async function logout() {
   await $fetch('/api/auth/logout', { method: 'POST' })
   await clear()
