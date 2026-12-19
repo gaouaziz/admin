@@ -57,6 +57,8 @@ model Client {
   email                String?
   clientType           String?   @map("client_type")
   nationalityLanguage  String?   @map("nationality_language")
+  iceNumber            String?   @map("ice_number")
+  contactPerson        String?   @map("contact_person")
   driversLicenseNumber String?   @map("drivers_license_number")
   idCardPassportNumber String?   @map("id_card_passport_number")
   licenseExpiryDate    DateTime? @map("license_expiry_date") @db.Date

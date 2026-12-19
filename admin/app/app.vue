@@ -1,7 +1,7 @@
 <template>
   <div v-if="!isAuthPage" class="app-shell">
     <aside class="sidebar">
-      <NuxtLink to="/" class="brand" aria-label="Accueil Vogcar">
+      <NuxtLink to="/" class="brand" aria-label="Accueil Gaou Car">
         <img class="brand-logo" src="https://images.vogcar.site/images/logo-gaou-car.png" alt="Gaou Car" />
       </NuxtLink>
       <div class="nav-label">ESPACE DE TRAVAIL</div>
