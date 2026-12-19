@@ -13,8 +13,9 @@
 
     <div class="client-stats">
       <article class="panel stat-card"><div class="stat-top"><span class="stat-label">TOTAL DES CLIENTS</span><span class="stat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M16 5.5a3 3 0 0 1 0 5.8M17 14a5 5 0 0 1 3.5 4.5"/></svg></span></div><div class="stat-value">{{ clients?.length ?? 0 }}</div><div class="stat-meta">Fiches dans votre répertoire</div></article>
-      <article class="panel stat-card"><div class="stat-top"><span class="stat-label">CLIENTS ACTIFS</span><span class="stat-icon green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span></div><div class="stat-value">{{ activeCount }}</div><div class="stat-meta">Disponibles pour une prochaine réservation</div></article>
-      <article class="panel stat-card"><div class="stat-top"><span class="stat-label">À SUIVRE</span><span class="stat-icon amber"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v5m0 3h.01"/><path d="M10.3 4.6 2.8 18a1.5 1.5 0 0 0 1.3 2.2h15.8a1.5 1.5 0 0 0 1.3-2.2L13.7 4.6a2 2 0 0 0-3.4 0Z"/></svg></span></div><div class="stat-value">{{ attentionCount }}</div><div class="stat-meta">Prospects et dossiers en attente</div></article>
+      <button class="panel stat-card stat-card-button" :class="{ selected: statusFilter === 'ACTIVE' }" type="button" @click="setClientStatusFilter('ACTIVE')"><span class="stat-top"><span class="stat-label">CLIENTS ACTIFS</span><span class="stat-icon green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span></span><span class="stat-value">{{ activeCount }}</span><span class="stat-meta">Disponibles pour une prochaine réservation</span></button>
+      <button class="panel stat-card stat-card-button" :class="{ selected: statusFilter === 'LEAD' }" type="button" @click="setClientStatusFilter('LEAD')"><span class="stat-top"><span class="stat-label">PROSPECTS À SUIVRE</span><span class="stat-icon amber"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v5m0 3h.01"/><path d="M10.3 4.6 2.8 18a1.5 1.5 0 0 0 1.3 2.2h15.8a1.5 1.5 0 0 0 1.3-2.2L13.7 4.6a2 2 0 0 0-3.4 0Z"/></svg></span></span><span class="stat-value">{{ prospectCount }}</span><span class="stat-meta">Clients à relancer</span></button>
+      <button class="panel stat-card stat-card-button expired-stat" :class="{ selected: licenseFilter === 'EXPIRED' }" type="button" @click="setExpiredLicenseFilter"><span class="stat-top"><span class="stat-label">PERMIS EXPIRÉS</span><span class="stat-icon red"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v5m0 3h.01"/><path d="M10.3 4.6 2.8 18a1.5 1.5 0 0 0 1.3 2.2h15.8a1.5 1.5 0 0 0 1.3-2.2L13.7 4.6a2 2 0 0 0-3.4 0Z"/></svg></span></span><span class="stat-value">{{ expiredLicenseCount }}</span><span class="stat-meta">À renouveler avant location</span></button>
     </div>
 
     <section class="panel directory-panel">
@@ -22,7 +23,8 @@
         <div><h2>Répertoire clients</h2><p>Recherchez et gérez les fiches clients.</p></div>
         <div class="table-tools">
           <label class="search-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg><input v-model="search" type="search" placeholder="Rechercher un client…" aria-label="Rechercher des clients" /></label>
-          <label class="filter-select"><span class="sr-only">Filtrer par statut</span><select v-model="statusFilter"><option value="">Tous les statuts</option><option value="ACTIVE">Actif</option><option value="LEAD">Prospect</option><option value="INACTIVE">Inactif</option></select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></label>
+          <label class="filter-select"><span class="sr-only">Filtrer par statut</span><select v-model="statusFilter"><option value="">Tous les statuts</option><option value="ACTIVE">Actif</option><option value="LEAD">Prospect</option><option value="INACTIVE">Inactif</option><option value="PENDING">En attente</option></select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></label>
+          <label class="filter-select"><span class="sr-only">Filtrer par type de client</span><select v-model="clientTypeFilter"><option value="">Tous les types</option><option value="Individual">Particulier</option><option value="Corporate">Entreprise</option></select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></label>
         </div>
       </div>
 
@@ -30,28 +32,37 @@
       <div v-else-if="pending" class="loading-state" role="status" aria-live="polite"><img src="/logo-gaou-car.png" alt="Chargement des clients" /><span>Chargement des fiches clients…</span></div>
       <div v-else-if="filteredClients.length === 0" class="empty-state">
         <div class="empty-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.25"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M16 5.5a3.25 3.25 0 0 1 0 6.25M17 14a5 5 0 0 1 3.5 4.75"/></svg></div>
-        <h3>{{ search || statusFilter ? 'Aucun client ne correspond à votre recherche' : 'Votre répertoire est prêt' }}</h3>
-        <p>{{ search || statusFilter ? 'Essayez un autre nom, une autre adresse e-mail ou un autre statut.' : 'Ajoutez votre premier client pour commencer à créer votre répertoire.' }}</p>
-        <button v-if="!search && !statusFilter" class="primary-btn" type="button" @click="openCreate">Ajouter votre premier client</button>
+        <h3>{{ search || statusFilter || clientTypeFilter || licenseFilter ? 'Aucun client ne correspond à vos filtres' : 'Votre répertoire est prêt' }}</h3>
+        <p>{{ search || statusFilter || clientTypeFilter || licenseFilter ? 'Modifiez ou effacez vos filtres pour voir d’autres clients.' : 'Ajoutez votre premier client pour commencer à créer votre répertoire.' }}</p>
+        <button v-if="search || statusFilter || clientTypeFilter || licenseFilter" class="secondary-btn" type="button" @click="search = ''; statusFilter = ''; clientTypeFilter = ''; licenseFilter = ''">Effacer les filtres</button>
+        <button v-else class="primary-btn" type="button" @click="openCreate">Ajouter votre premier client</button>
       </div>
       <div v-else class="table-scroll">
         <table class="data-table">
-          <thead><tr><th>CLIENT</th><th>CONTACT</th><th>TYPE</th><th>STATUT</th><th>EXPIRATION DU PERMIS</th><th>AJOUTÉ LE</th><th><span class="sr-only">Actions</span></th></tr></thead>
+          <thead><tr><th :aria-sort="ariaSort('name')"><button class="sort-button" type="button" @click="toggleSort('name')">CLIENT {{ sortIndicator('name') }}</button></th><th>CONTACT</th><th>TYPE</th><th>STATUT</th><th :aria-sort="ariaSort('licenseExpiryDate')"><button class="sort-button" type="button" @click="toggleSort('licenseExpiryDate')">EXPIRATION DU PERMIS {{ sortIndicator('licenseExpiryDate') }}</button></th><th :aria-sort="ariaSort('createdAt')"><button class="sort-button" type="button" @click="toggleSort('createdAt')">AJOUTÉ LE {{ sortIndicator('createdAt') }}</button></th><th><span class="sr-only">Actions</span></th></tr></thead>
           <tbody>
-            <tr v-for="client in paginatedClients" :key="client.id">
-              <td><div class="client-cell"><span class="client-avatar" :style="{ background: avatarColor(client.name) }">{{ initials(client.name) }}</span><span class="client-name"><strong>{{ client.name }}</strong><small>{{ displaySource(client.source) }}</small></span></div></td>
+            <tr v-for="client in paginatedClients" :key="client.id" class="client-row" tabindex="0" :aria-label="`Afficher les détails de ${client.name}`" @click="openClientDetails(client)" @keydown.enter.self="openClientDetails(client)" @keydown.space.self.prevent="openClientDetails(client)">
+              <td><div class="client-cell"><span class="client-avatar" :style="{ background: avatarColor(client.name) }">{{ initials(client.name) }}</span><span class="client-name"><strong>{{ client.name }}</strong><small v-if="clientSubtitle(client)">{{ clientSubtitle(client) }}</small></span></div></td>
               <td><div class="contact-cell"><span>{{ client.email || '—' }}</span><small>{{ client.phone || 'Aucun numéro de téléphone' }}</small></div></td>
-              <td>{{ displayClientType(client.clientType) }}</td>
+              <td><span v-if="client.clientType === 'Corporate'" class="company-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5l8-2v18M12 9h8v12M8 7v.01M8 11v.01M8 15v.01M16 13v.01M16 17v.01M2 21h20"/></svg>Entreprise</span><span v-else>{{ displayClientType(client.clientType) }}</span></td>
               <td><span class="status-pill" :class="statusClass(client.clientStatus)">{{ displayStatus(client.clientStatus) }}</span></td>
-              <td>{{ formatDate(client.licenseExpiryDate) }}</td>
+              <td><div v-if="client.licenseExpiryDate" class="license-expiry" :class="licenseExpiryClass(client.licenseExpiryDate)"><span>{{ formatDate(client.licenseExpiryDate) }}</span><span v-if="licenseExpiryLabel(client.licenseExpiryDate)" class="license-badge">{{ licenseExpiryLabel(client.licenseExpiryDate) }}</span></div><span v-else>—</span></td>
               <td>{{ formatDate(client.createdAt) }}</td>
-              <td><div class="row-actions"><button class="icon-btn" type="button" :aria-label="`Gérer les documents de ${client.name}`" title="Gérer les documents" @click="openDocuments(client)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg></button><button class="icon-btn" type="button" :aria-label="`Modifier ${client.name}`" title="Modifier le client" @click="openModifier(client)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z"/></svg></button><button v-if="user?.role !== 'EMPLOYEE'" class="icon-btn delete-icon" type="button" :aria-label="`Supprimer ${client.name}`" title="Supprimer le client" @click="openDeleteConfirmation(client)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div></td>
+              <td><div class="row-actions"><button class="icon-btn" type="button" :aria-label="`Gérer les documents de ${client.name}`" title="Documents" @click.stop="openDocuments(client)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg></button><button class="icon-btn" type="button" :aria-label="`Modifier ${client.name}`" title="Modifier" @click.stop="openModifier(client)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z"/></svg></button><button v-if="user?.role !== 'EMPLOYEE'" class="icon-btn delete-icon" type="button" :aria-label="`Supprimer ${client.name}`" title="Supprimer" @click.stop="openDeleteConfirmation(client)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div></td>
             </tr>
           </tbody>
         </table>
-        <div class="table-footer"><span>Affichage <strong>{{ firstVisibleClient }}–{{ lastVisibleClient }}</strong> sur <strong>{{ filteredClients.length }}</strong> clients</span><nav v-if="totalPages > 1" class="pagination" aria-label="Pagination des clients"><button class="pagination-btn" type="button" :disabled="currentPage === 1" aria-label="Page précédente" @click="currentPage--">Précédent</button><span>Page <strong>{{ currentPage }}</strong> sur <strong>{{ totalPages }}</strong></span><button class="pagination-btn" type="button" :disabled="currentPage === totalPages" aria-label="Page suivante" @click="currentPage++">Suivant</button></nav><span class="footer-note"><span class="footer-dot"></span> Répertoire à jour</span></div>
+        <div class="table-footer"><span>Affichage <strong>{{ firstVisibleClient }}–{{ lastVisibleClient }}</strong> sur <strong>{{ filteredClients.length }}</strong> clients</span><label class="page-size-control">Lignes par page<select v-model.number="pageSize" aria-label="Nombre de clients par page"><option :value="10">10</option><option :value="25">25</option><option :value="50">50</option></select></label><nav v-if="totalPages > 1" class="pagination" aria-label="Pagination des clients"><button class="pagination-btn" type="button" :disabled="currentPage === 1" aria-label="Page précédente" @click="currentPage--">Précédent</button><span>Page <strong>{{ currentPage }}</strong> sur <strong>{{ totalPages }}</strong></span><button class="pagination-btn" type="button" :disabled="currentPage === totalPages" aria-label="Page suivante" @click="currentPage++">Suivant</button></nav><span class="footer-note"><span class="footer-dot"></span> Répertoire à jour</span></div>
       </div>
     </section>
+
+    <div v-if="detailsClient" class="modal-backdrop" @click.self="detailsClient = null">
+      <section class="modal-card details-modal" role="dialog" aria-modal="true" aria-labelledby="client-details-title">
+        <div class="modal-head"><div><h2 id="client-details-title">{{ detailsClient.name }}</h2><p>Fiche client</p></div><button class="modal-close" type="button" aria-label="Fermer" @click="detailsClient = null">×</button></div>
+        <div class="modal-body"><dl class="client-details-grid"><div><dt>Type</dt><dd>{{ displayClientType(detailsClient.clientType) }}</dd></div><div><dt>Statut</dt><dd><span class="status-pill" :class="statusClass(detailsClient.clientStatus)">{{ displayStatus(detailsClient.clientStatus) }}</span></dd></div><div><dt>E-mail</dt><dd>{{ detailsClient.email || '—' }}</dd></div><div><dt>Téléphone</dt><dd>{{ detailsClient.phone || '—' }}</dd></div><div><dt>Nationalité / langue</dt><dd>{{ detailsClient.nationalityLanguage || '—' }}</dd></div><div><dt>Origine</dt><dd>{{ displaySource(detailsClient.source) }}</dd></div><div><dt>Numéro de permis</dt><dd>{{ detailsClient.driversLicenseNumber || '—' }}</dd></div><div><dt>Expiration du permis</dt><dd><span v-if="detailsClient.licenseExpiryDate" :class="licenseExpiryClass(detailsClient.licenseExpiryDate)">{{ formatDate(detailsClient.licenseExpiryDate) }} {{ licenseExpiryLabel(detailsClient.licenseExpiryDate) }}</span><span v-else>—</span></dd></div><div><dt>Carte d’identité / passeport</dt><dd>{{ detailsClient.idCardPassportNumber || '—' }}</dd></div><div class="detail-notes"><dt>Notes</dt><dd>{{ detailsClient.notes || '—' }}</dd></div></dl></div>
+        <div class="modal-foot"><button class="secondary-btn" type="button" @click="detailsClient = null">Fermer</button><button class="primary-btn" type="button" @click="editDetailsClient">Modifier le client</button></div>
+      </section>
+    </div>
 
     <div v-if="modalOpen" class="modal-backdrop" @click.self="closeModal">
       <section class="modal-card" role="dialog" aria-modal="true" :aria-labelledby="'client-modal-title'">
@@ -166,8 +177,13 @@ const hasVisitedClients = useState('clients-page-visited', () => false)
 const { user } = useUserSession()
 const search = ref('')
 const statusFilter = ref('')
+const clientTypeFilter = ref('')
+const licenseFilter = ref('')
 const currentPage = ref(1)
-const pageSize = 10
+const pageSize = ref(10)
+type ClientSortKey = 'name' | 'licenseExpiryDate' | 'createdAt'
+const sortKey = ref<ClientSortKey>('createdAt')
+const sortDirection = ref<'asc' | 'desc'>('desc')
 const modalOpen = ref(false)
 const saving = ref(false)
 const formError = ref('')
@@ -181,6 +197,7 @@ const deleteClientError = ref('')
 const deleteDocument = ref<ClientDocument | null>(null)
 const deletingDocument = ref(false)
 const deleteDocumentError = ref('')
+const detailsClient = ref<ClientRecord | null>(null)
 const documentInput = ref<HTMLInputElement | null>(null)
 const blankForm = (): ClientForm => ({ name: '', phone: '', email: '', clientType: '', nationalityLanguage: '', driversLicenseNumber: '', idCardPassportNumber: '', licenseExpiryDate: '', source: 'BACKOFFICE', clientStatus: '', notes: '' })
 const form = reactive<ClientForm>(blankForm())
@@ -195,25 +212,107 @@ const filteredClients = computed(() => (clients.value ?? []).filter((client) => 
   const term = search.value.trim().toLowerCase()
   const matchesSearch = !term || [client.name, client.email, client.phone].some((value) => value?.toLowerCase().includes(term))
   const matchesStatus = !statusFilter.value || (client.clientStatus ?? '').toUpperCase() === statusFilter.value
-  return matchesSearch && matchesStatus
-}))
-const totalPages = computed(() => Math.max(1, Math.ceil(filteredClients.value.length / pageSize)))
+  const matchesType = !clientTypeFilter.value || (client.clientType ?? '').toUpperCase() === clientTypeFilter.value.toUpperCase()
+  const matchesLicense = licenseFilter.value !== 'EXPIRED' || licenseExpiryState(client.licenseExpiryDate) === 'expired'
+  return matchesSearch && matchesStatus && matchesType && matchesLicense
+}).sort((a, b) => compareClients(a, b)))
+const totalPages = computed(() => Math.max(1, Math.ceil(filteredClients.value.length / pageSize.value)))
 const paginatedClients = computed(() => {
-  const start = (currentPage.value - 1) * pageSize
-  return filteredClients.value.slice(start, start + pageSize)
+  const start = (currentPage.value - 1) * pageSize.value
+  return filteredClients.value.slice(start, start + pageSize.value)
 })
-const firstVisibleClient = computed(() => filteredClients.value.length ? (currentPage.value - 1) * pageSize + 1 : 0)
-const lastVisibleClient = computed(() => Math.min(currentPage.value * pageSize, filteredClients.value.length))
-watch([search, statusFilter], () => { currentPage.value = 1 })
+const firstVisibleClient = computed(() => filteredClients.value.length ? (currentPage.value - 1) * pageSize.value + 1 : 0)
+const lastVisibleClient = computed(() => Math.min(currentPage.value * pageSize.value, filteredClients.value.length))
+watch([search, statusFilter, clientTypeFilter, licenseFilter, pageSize], () => { currentPage.value = 1 })
 watch(totalPages, (pages) => { currentPage.value = Math.min(currentPage.value, pages) })
 const activeCount = computed(() => (clients.value ?? []).filter((client) => (client.clientStatus ?? '').toUpperCase() === 'ACTIVE').length)
-const attentionCount = computed(() => (clients.value ?? []).filter((client) => ['LEAD', 'PENDING'].includes((client.clientStatus ?? '').toUpperCase())).length)
+const prospectCount = computed(() => (clients.value ?? []).filter((client) => (client.clientStatus ?? '').toUpperCase() === 'LEAD').length)
+const expiredLicenseCount = computed(() => (clients.value ?? []).filter((client) => licenseExpiryState(client.licenseExpiryDate) === 'expired').length)
 const documentsClient = computed(() => (clients.value ?? []).find((client) => client.id === documentsClientId.value) ?? null)
 const selectedDocuments = computed(() => {
   const data = documentsClient.value?.documents
   const files = Array.isArray(data) ? data : data && typeof data === 'object' && 'files' in data && Array.isArray(data.files) ? data.files : []
   return files.filter((item): item is ClientDocument => Boolean(item && typeof item === 'object' && 'id' in item && 'url' in item && 'fileName' in item))
 })
+
+function setClientStatusFilter(status: string) {
+  statusFilter.value = statusFilter.value === status ? '' : status
+  licenseFilter.value = ''
+}
+function openClientDetails(client: ClientRecord) {
+  detailsClient.value = client
+}
+function editDetailsClient() {
+  if (!detailsClient.value) return
+  openModifier(detailsClient.value)
+  detailsClient.value = null
+}
+function setExpiredLicenseFilter() {
+  licenseFilter.value = licenseFilter.value === 'EXPIRED' ? '' : 'EXPIRED'
+  statusFilter.value = ''
+  clientTypeFilter.value = ''
+}
+function toggleSort(key: ClientSortKey) {
+  if (sortKey.value === key) sortDirection.value = sortDirection.value === 'asc' ? 'desc' : 'asc'
+  else {
+    sortKey.value = key
+    sortDirection.value = key === 'createdAt' ? 'desc' : 'asc'
+  }
+}
+function sortIndicator(key: ClientSortKey) {
+  if (sortKey.value !== key) return '↕'
+  return sortDirection.value === 'asc' ? '↑' : '↓'
+}
+function ariaSort(key: ClientSortKey) {
+  return sortKey.value !== key ? 'none' : sortDirection.value === 'asc' ? 'ascending' : 'descending'
+}
+function compareClients(a: ClientRecord, b: ClientRecord) {
+  const rawA = a[sortKey.value]
+  const rawB = b[sortKey.value]
+  if (!rawA && !rawB) return 0
+  if (!rawA) return 1
+  if (!rawB) return -1
+  const comparison = sortKey.value === 'name'
+    ? String(rawA).localeCompare(String(rawB), 'fr', { sensitivity: 'base' })
+    : new Date(String(rawA)).getTime() - new Date(String(rawB)).getTime()
+  return comparison * (sortDirection.value === 'asc' ? 1 : -1)
+}
+function dateKey(value: string | null) {
+  if (!value) return null
+  const match = value.match(/^(\d{4}-\d{2}-\d{2})/)
+  return match?.[1] ?? null
+}
+function todayInMorocco() {
+  const parts = new Intl.DateTimeFormat('en', { timeZone: 'Africa/Casablanca', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date())
+  const get = (type: Intl.DateTimeFormatPartTypes) => parts.find((part) => part.type === type)?.value ?? ''
+  return `${get('year')}-${get('month')}-${get('day')}`
+}
+function licenseDaysRemaining(value: string | null) {
+  const expiry = dateKey(value)
+  if (!expiry) return null
+  const today = todayInMorocco()
+  const toUtcDay = (day: string) => {
+    const [year, month, date] = day.split('-').map(Number)
+    return Date.UTC(year, month - 1, date)
+  }
+  return Math.round((toUtcDay(expiry) - toUtcDay(today)) / 86_400_000)
+}
+function licenseExpiryState(value: string | null) {
+  const days = licenseDaysRemaining(value)
+  if (days === null) return 'unknown'
+  if (days < 0) return 'expired'
+  if (days <= 30) return 'soon'
+  return 'valid'
+}
+function licenseExpiryClass(value: string | null) {
+  return `license-${licenseExpiryState(value)}`
+}
+function licenseExpiryLabel(value: string | null) {
+  const state = licenseExpiryState(value)
+  if (state === 'expired') return 'Expiré'
+  if (state === 'soon') return 'Expire bientôt'
+  return ''
+}
 
 function initials(name: string) {
   return name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase()).join('') || '—'
@@ -238,6 +337,13 @@ function displaySource(source: string | null) {
   if (!source) return 'Administration'
   const labels: Record<string, string> = { BACKOFFICE: 'Administration', WEBSITE: 'Site web' }
   return labels[source.toUpperCase()] || source
+}
+function clientSubtitle(client: ClientRecord) {
+  const nationality = client.nationalityLanguage?.trim()
+  if (nationality) return nationality
+  const source = client.source?.trim()
+  if (!source || ['BACKOFFICE', 'ADMINISTRATION'].includes(source.toUpperCase())) return ''
+  return displaySource(source)
 }
 function statusClass(status: string | null) {
   switch ((status ?? '').toUpperCase()) {
@@ -396,4 +502,7 @@ function formatSize(size: number) {
 .documents-modal{width:min(100%,540px)}.upload-panel{display:flex;align-items:center;gap:11px;padding:13px;border:1px dashed #ead69e;border-radius:9px;background:#f9fbf9}.upload-symbol{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:9px;background:#fff3cc;color:#a87500}.upload-symbol svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.upload-copy{flex:1;display:grid;gap:4px}.upload-copy strong{font-size:12px;color:#36473c}.upload-copy small{font-size:11px;color:#87938b}.upload-panel .secondary-btn{font-size:12px;padding:8px 10px}.dark-spinner{border-color:#f4dfad;border-top-color:#b78300}.document-list{margin-top:20px}.document-list-title{display:flex;justify-content:space-between;color:#8a968e;font-size:11px;font-weight:700;letter-spacing:.8px;margin:0 1px 8px}.document-list-title span{color:#8c6800}.document-row{display:flex;align-items:center;gap:10px;min-height:54px;border-bottom:1px solid #eef1ee}.document-row:last-child{border-bottom:0}.file-type-icon{width:30px;height:32px;display:grid;place-items:center;border-radius:7px;background:#fff7e3;color:#8c6800;font-size:10px;font-weight:700}.document-copy{flex:1;min-width:0;display:grid;gap:4px}.document-copy a{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#315d43;font-size:12px;font-weight:600}.document-copy a:hover{text-decoration:underline}.document-copy small{font-size:11px;color:#909b94}.documents-empty{display:grid;justify-items:center;gap:7px;padding:26px 0 18px}.documents-empty .empty-icon{margin:0}.documents-empty strong{font-size:12px;color:#5a685f}.documents-empty small{font-size:11px;color:#929d96}.storage-note{margin:15px 0 0;padding:10px 11px;border-radius:7px;background:#f5f7f5;color:#78857c;font-size:11px;line-height:1.55}.storage-note strong{color:#536b59}.upload-panel button:disabled{opacity:.65;cursor:wait}
 .confirmation-modal{width:min(100%,460px)}.confirmation-message{margin:0;color:#66736a;font-size:13px;line-height:1.65}.confirmation-message strong{color:#34463a}.danger-btn{min-height:36px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 13px;border:1px solid #b74338;border-radius:7px;background:#b74338;color:#fff;font:inherit;font-size:12px;font-weight:600;cursor:pointer}.danger-btn:hover:not(:disabled){background:#a63830}.danger-btn:disabled{opacity:.65;cursor:wait}.modal-close:disabled{opacity:.55;cursor:wait}
 .table-footer{gap:12px;flex-wrap:wrap}.pagination{display:flex;align-items:center;justify-content:center;gap:10px;color:#738077;font-size:11px}.pagination-btn{min-height:29px;padding:0 9px;border:1px solid #dfe7e1;border-radius:6px;background:#fff;color:#53645a;font-size:11px}.pagination-btn:hover:not(:disabled){background:#f5f8f5}.pagination-btn:disabled{opacity:.5;cursor:not-allowed}
+.client-stats{grid-template-columns:repeat(4,minmax(0,1fr))}.stat-card-button{width:100%;border:1px solid #e9eeea;color:inherit;text-align:left;font:inherit;cursor:pointer}.stat-card-button:hover,.stat-card-button.selected{border-color:#d6b34e;box-shadow:0 3px 12px #b7830018}.stat-card-button .stat-value,.stat-card-button .stat-meta{display:block}.stat-icon.red{background:#fff0ee;color:#b74338}.status-active{background:#e8f4ea;color:#287a3f}.status-lead{background:#fff5e6;color:#a8752a}.license-expiry{display:flex;align-items:center;gap:7px}.license-expired{color:#b74338;font-weight:600}.license-soon{color:#b36a00;font-weight:600}.license-badge{padding:3px 6px;border-radius:20px;background:#f1f3f2;color:#66736a;font-size:10px;font-weight:600}.license-expired .license-badge{background:#fff0ee;color:#b74338}.license-soon .license-badge{background:#fff3df;color:#a85d00}.company-tag{display:inline-flex;align-items:center;gap:5px;padding:4px 7px;border-radius:6px;background:#eef3fa;color:#496b91;font-size:11px;font-weight:600}.company-tag svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.sort-button{padding:5px 0;border:0;background:transparent;color:inherit;font:inherit;font-size:inherit;font-weight:inherit;letter-spacing:inherit;cursor:pointer}.sort-button:hover{color:#a87500}.table-scroll{max-height:70vh;overflow:auto}.data-table th{position:sticky;top:0;z-index:1}.page-size-control{display:flex;align-items:center;gap:6px;color:#738077;font-size:11px}.page-size-control select{height:29px;padding:0 6px;border:1px solid #dfe7e1;border-radius:6px;background:#fff;color:#53645a;font:inherit}.client-stats .stat-label{font-size:10px}@media(max-width:1000px){.client-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.client-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.client-stats .stat-card:last-child{grid-column:auto}.table-footer{justify-content:flex-start}.footer-note{margin-left:auto}}
+.client-row{cursor:pointer}.client-row:hover td{background:#fbfcf9}.client-row:focus-visible{outline:2px solid #c28a00;outline-offset:-2px}.details-modal{width:min(100%,620px)}.client-details-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px;margin:0}.client-details-grid>div{min-width:0}.client-details-grid dt{margin-bottom:5px;color:#87938b;font-size:11px}.client-details-grid dd{margin:0;color:#34463a;font-size:13px;overflow-wrap:anywhere}.client-details-grid dd.license-expired,.client-details-grid dd .license-expired{color:#b74338}.detail-notes{grid-column:1/-1}.detail-notes dd{white-space:pre-wrap}@media(max-width:560px){.client-details-grid{grid-template-columns:1fr}.detail-notes{grid-column:auto}}
+@media(max-width:1100px){.directory-toolbar{align-items:flex-start;flex-direction:column}.table-tools{width:100%;flex-wrap:wrap}.search-box{flex:1;min-width:180px}}
 </style>
