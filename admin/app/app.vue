@@ -11,7 +11,7 @@
         <NuxtLink v-if="user?.role === 'ADMIN'" to="/managers" class="nav-link" @click="clickManagersTab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M17 8v6m-3-3h6"/></svg><span>Équipe</span></NuxtLink>
       </nav>
       <div class="sidebar-bottom">
-        <div class="profile-row"><span class="profile-avatar">{{ user?.name?.slice(0, 1).toUpperCase() }}</span><span class="profile-copy"><strong>{{ user?.name }}</strong><small>{{ roleLabel }}</small></span><button class="profile-menu" type="button" title="Se déconnecter" aria-label="Se déconnecter" @click="logout">↪</button></div>
+        <div class="profile-row"><span class="profile-avatar">{{ user?.name?.slice(0, 1).toUpperCase() }}</span><span class="profile-copy"><strong>{{ user?.name }}</strong><small>{{ roleLabel }}</small></span><button class="profile-menu" type="button" title="Se déconnecter" aria-label="Se déconnecter" @click="logout"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button></div>
       </div>
     </aside>
     <main class="main-area">
@@ -64,10 +64,10 @@ button{cursor:pointer}
 .sidebar-bottom{margin-top:auto}
 .location-card{display:flex;align-items:center;gap:9px;padding:11px 9px;margin-bottom:12px;border:1px solid #edf0ed;border-radius:8px}
 .location-card>div,.profile-copy{display:grid;gap:3px;flex:1}.location-card strong,.profile-copy strong{font-size:12px;font-weight:600}.location-card small,.profile-copy small{color:#5f6e65;font-size:12px}.location-card>svg{width:15px;fill:none;stroke:#849087;stroke-width:1.7}.location-dot{width:7px;height:7px;border-radius:50%;background:#d49a00}
-.profile-row{display:flex;align-items:center;gap:9px;padding:10px 4px 2px;border-top:1px solid #edf0ed}.profile-avatar,.topbar-avatar{width:31px;height:31px;display:grid;place-items:center;border-radius:50%;background:#fff3cc;color:#a87500;font-size:12px;font-weight:700}.profile-menu{min-width:44px;min-height:44px;display:grid;place-items:center;border-radius:7px;color:#5f6e65;font-size:16px}.profile-menu:hover{background:#f5f7f5;color:#1f2b24}
+.profile-row{display:flex;align-items:center;gap:9px;padding:10px 4px 2px;border-top:1px solid #edf0ed}.profile-avatar,.topbar-avatar{width:31px;height:31px;display:grid;place-items:center;border-radius:50%;background:#fff3cc;color:#8f6500;font-size:12px;font-weight:700}.profile-menu{min-width:44px;min-height:44px;display:grid;place-items:center;border-radius:7px;color:#5f6e65;font-size:16px}.profile-menu:hover{background:#f5f7f5;color:#1f2b24}
 .main-area{min-height:100vh;margin-left:236px}
 .topbar{height:61px;display:flex;align-items:center;justify-content:space-between;padding:0 34px;background:#fff;border-bottom:1px solid #edf0ed}
-.breadcrumb{display:flex;align-items:center;gap:9px;color:#89958d;font-size:11px}.breadcrumb strong{color:#46554b;font-weight:600}.crumb-divider{color:#c0c8c2}.topbar-right{display:flex;align-items:center;gap:12px}.today-label{color:#89958d;font-size:9px;font-weight:700;letter-spacing:.7px}.topbar-avatar{width:29px;height:29px}
+.breadcrumb{display:flex;align-items:center;gap:9px;color:#5f6e65;font-size:11px}.breadcrumb strong{color:#46554b;font-weight:600}.crumb-divider{color:#c0c8c2}.topbar-right{display:flex;align-items:center;gap:12px}.today-label{color:#89958d;font-size:9px;font-weight:700;letter-spacing:.7px}.topbar-avatar{width:29px;height:29px}
 .page-wrap{max-width:1440px;margin:0 auto;padding:34px}
 .page-eyebrow{display:flex;align-items:center;gap:8px;color:#8e6a00;font-size:10px;font-weight:700;letter-spacing:1px}.eyebrow-line{width:17px;height:1px;background:#c28a00}
 .page-title{margin:9px 0 5px;color:#26372d;font:700 27px Manrope,sans-serif;letter-spacing:-.7px}.page-subtitle{margin:0;color:#87938b;font-size:12px;line-height:1.6}
