@@ -40,14 +40,14 @@
         <div class="panel-heading"><div><h2>À traiter</h2><p>Les points à vérifier aujourd’hui.</p></div><span class="today-chip">{{ todayShort }}</span></div>
         <div v-if="error" class="dashboard-error" role="alert">Impossible de charger les données clients.</div>
         <ul v-else class="todo-list">
-          <li><NuxtLink :to="{ path: '/clients', query: { license: 'EXPIRED' } }" class="todo-link"><span class="todo-mark red-mark">!</span><span class="todo-copy"><strong>{{ pending || error ? '—' : expiredLicenseCount }} permis expirés</strong><small>Renouvellement nécessaire avant toute location</small></span><span class="todo-arrow">›</span></NuxtLink></li>
-          <li><NuxtLink :to="{ path: '/clients', query: { license: 'SOON' } }" class="todo-link"><span class="todo-mark amber-mark">!</span><span class="todo-copy"><strong>{{ pending || error ? '—' : expiringSoonCount }} permis expirent dans 30 jours</strong><small>Contacter les clients concernés</small></span><span class="todo-arrow">›</span></NuxtLink></li>
-          <li><NuxtLink :to="{ path: '/clients', query: { status: 'LEAD' } }" class="todo-link"><span class="todo-mark blue-mark">↗</span><span class="todo-copy"><strong>{{ pending || error ? '—' : prospectCount }} prospects à suivre</strong><small>Reprendre contact et faire le point</small></span><span class="todo-arrow">›</span></NuxtLink></li>
+          <li><NuxtLink :to="{ path: '/clients', query: { license: 'EXPIRED' } }" class="todo-link"><span class="todo-mark red-mark">!</span><span class="todo-copy"><strong>{{ pending || error ? '—' : expiredLicenseCount }} permis expiré{{ expiredLicenseCount > 1 ? 's' : '' }}</strong><small>Renouvellement nécessaire avant toute location</small></span><span class="todo-arrow">›</span></NuxtLink></li>
+          <li><NuxtLink :to="{ path: '/clients', query: { license: 'SOON' } }" class="todo-link"><span class="todo-mark amber-mark">!</span><span class="todo-copy"><strong>{{ pending || error ? '—' : expiringSoonCount }} permis expire{{ expiringSoonCount > 1 ? 'nt' : '' }} dans 30 jours</strong><small>Contacter les clients concernés</small></span><span class="todo-arrow">›</span></NuxtLink></li>
+          <li><NuxtLink :to="{ path: '/clients', query: { status: 'LEAD' } }" class="todo-link"><span class="todo-mark blue-mark">↗</span><span class="todo-copy"><strong>{{ pending || error ? '—' : prospectCount }} prospect{{ prospectCount > 1 ? 's' : '' }} à suivre</strong><small>Reprendre contact et faire le point</small></span><span class="todo-arrow">›</span></NuxtLink></li>
         </ul>
       </section>
 
       <section class="panel recent-panel">
-        <div class="panel-heading"><div><h2>Clients récents</h2><p>Les cinq dernières fiches ajoutées.</p></div><NuxtLink to="/clients" class="text-link">Voir tout <span aria-hidden="true">↗</span></NuxtLink></div>
+        <div class="panel-heading"><div><h2>Clients récents</h2><p>Les cinq dernières fiches ajoutées.</p></div><NuxtLink to="/clients" class="text-link">Voir tout <span aria-hidden="true">→</span></NuxtLink></div>
         <p v-if="error" class="dashboard-error" role="alert">Impossible de charger les clients récents.</p>
         <ul v-else-if="recentClients.length" class="recent-list">
           <li v-for="client in recentClients" :key="client.id"><NuxtLink :to="{ path: '/clients', query: { search: client.name } }" class="recent-client"><span class="recent-avatar" :style="{ background: avatarColor(client.name) }">{{ initials(client.name) }}</span><span class="recent-copy"><strong>{{ client.name }}</strong><small>{{ client.email || client.phone || displayType(client.clientType) }}</small></span><time :datetime="client.createdAt">{{ formatDate(client.createdAt) }}</time></NuxtLink></li>
@@ -70,6 +70,8 @@ interface DashboardClient {
   createdAt: string
 }
 
+const { public: { appName } } = useRuntimeConfig()
+useHead({ title: `Vue d’ensemble – ${appName || 'Admin'}` })
 const { user } = useUserSession()
 const { data: clientsData, pending, error } = await useFetch<DashboardClient[]>('/api/clients', {
   server: false,
@@ -77,7 +79,7 @@ const { data: clientsData, pending, error } = await useFetch<DashboardClient[]>(
 })
 const searchTerm = ref('')
 const clients = computed(() => clientsData.value ?? [])
-const activeCount = computed(() => clients.value.filter((client) => client.clientStatus?.toUpperCase() === 'ACTIVE').length)
+const activeCount = computed(() => clients.value.filter((client) => client.clientStatus?.toUpperCase() === 'ACTIVE' && licenseState(client.licenseExpiryDate) !== 'expired').length)
 const prospectCount = computed(() => clients.value.filter((client) => client.clientStatus?.toUpperCase() === 'LEAD').length)
 const expiredLicenseCount = computed(() => clients.value.filter((client) => licenseState(client.licenseExpiryDate) === 'expired').length)
 const expiringSoonCount = computed(() => clients.value.filter((client) => licenseState(client.licenseExpiryDate) === 'soon').length)
