@@ -71,7 +71,7 @@ interface DashboardClient {
 }
 
 const { public: { appName } } = useRuntimeConfig()
-useHead({ title: `Vue d’ensemble – ${appName || 'Admin'}` })
+useHead({ title: `Tableau de bord | ${appName || 'Gaou Car'}` })
 const { user } = useUserSession()
 const { data: clientsData, pending, error } = await useFetch<DashboardClient[]>('/api/clients', {
   server: false,

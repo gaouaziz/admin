@@ -67,6 +67,8 @@ const roleDescriptions = { ADMIN: 'Accès complet, y compris la gestion des comp
 interface ManagerRecord { id: string; name: string; email: string; role: 'ADMIN' | 'MANAGER' | 'EMPLOYEE'; active: boolean; verifiedAt: string | null; createdAt: string }
 type Confirmation = { kind: 'role'; manager: ManagerRecord; role: ManagerRecord['role'] } | { kind: 'status'; manager: ManagerRecord; active: boolean }
 const { data: managers, pending, refresh } = await useFetch<ManagerRecord[]>('/api/managers')
+const { public: { appName } } = useRuntimeConfig()
+useHead({ title: `Équipe & Gestion des accès | ${appName || 'Gaou Car'}`, htmlAttrs: { lang: 'fr' } })
 const managersRefreshRequest = useState<number>('managers-refresh-request', () => 0)
 const hasVisitedManagers = useState('managers-page-visited', () => false)
 watch(managersRefreshRequest, () => { void refresh() })

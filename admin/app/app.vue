@@ -6,7 +6,7 @@
       </NuxtLink>
       <div class="nav-label">ESPACE DE TRAVAIL</div>
       <nav class="main-nav" aria-label="Navigation principale">
-        <NuxtLink to="/" class="nav-link"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg><span>Vue d’ensemble</span></NuxtLink>
+        <NuxtLink to="/" class="nav-link"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg><span>Tableau de bord</span></NuxtLink>
         <NuxtLink to="/clients" class="nav-link" @click="clickClientsTab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.25"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M16 5.5a3.25 3.25 0 0 1 0 6.25M17 14a5 5 0 0 1 3.5 4.75"/></svg><span>Clients</span></NuxtLink>
         <NuxtLink v-if="user?.role === 'ADMIN'" to="/managers" class="nav-link" @click="clickManagersTab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M17 8v6m-3-3h6"/></svg><span>Équipe</span></NuxtLink>
       </nav>
@@ -15,7 +15,7 @@
       </div>
     </aside>
     <main class="main-area">
-      <header class="topbar"><div class="breadcrumb"><span>Espace de travail</span><span class="crumb-divider">/</span><strong>{{ route.path === '/clients' ? 'Clients' : route.path === '/managers' ? 'Équipe' : 'Vue d’ensemble' }}</strong></div></header>
+      <header class="topbar"><div class="breadcrumb"><span>Espace de travail</span><span class="crumb-divider">/</span><strong>{{ route.path === '/clients' ? 'Clients' : route.path === '/managers' ? 'Équipe' : 'Tableau de bord' }}</strong></div></header>
       <NuxtPage />
     </main>
   </div>

@@ -195,7 +195,7 @@ const { data: clients, pending, error, refresh } = await useFetch<ClientRecord[]
 })
 const { public: { appName, appLogo } } = useRuntimeConfig()
 useHead({
-  title: `Clients · ${appName}`,
+  title: `Gestion des clients | ${appName || 'Gaou Car'}`,
   htmlAttrs: { lang: 'fr' },
 })
 const isHydrating = ref(true)
