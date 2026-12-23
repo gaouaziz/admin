@@ -24,6 +24,14 @@ const migrateCssDevSourcemap = {
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
+  app: {
+    head: {
+      meta: [{ name: 'robots', content: 'noindex, nofollow' }],
+    },
+  },
+  routeRules: {
+    '/**': { headers: { 'X-Robots-Tag': 'noindex, nofollow' } },
+  },
   modules: ['nuxt-auth-utils'],
   vite: { plugins: [migrateCssDevSourcemap] },
   runtimeConfig: {
