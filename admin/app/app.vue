@@ -63,7 +63,7 @@ button{cursor:pointer}
 .nav-count{margin-left:auto;color:#85958a;font-size:10px}
 .sidebar-bottom{margin-top:auto}
 .location-card{display:flex;align-items:center;gap:9px;padding:11px 9px;margin-bottom:12px;border:1px solid #edf0ed;border-radius:8px}
-.location-card>div,.profile-copy{display:grid;gap:3px;flex:1}.location-card strong,.profile-copy strong{font-size:11px;font-weight:600}.location-card small,.profile-copy small{color:#8c9890;font-size:10px}.location-card>svg{width:15px;fill:none;stroke:#849087;stroke-width:1.7}.location-dot{width:7px;height:7px;border-radius:50%;background:#d49a00}
+.location-card>div,.profile-copy{display:grid;gap:3px;flex:1}.location-card strong,.profile-copy strong{font-size:12px;font-weight:600}.location-card small,.profile-copy small{color:#5f6e65;font-size:12px}.location-card>svg{width:15px;fill:none;stroke:#849087;stroke-width:1.7}.location-dot{width:7px;height:7px;border-radius:50%;background:#d49a00}
 .profile-row{display:flex;align-items:center;gap:9px;padding:10px 4px 2px;border-top:1px solid #edf0ed}.profile-avatar,.topbar-avatar{width:31px;height:31px;display:grid;place-items:center;border-radius:50%;background:#fff3cc;color:#a87500;font-size:12px;font-weight:700}.profile-menu{min-width:44px;min-height:44px;display:grid;place-items:center;border-radius:7px;color:#5f6e65;font-size:16px}.profile-menu:hover{background:#f5f7f5;color:#1f2b24}
 .main-area{min-height:100vh;margin-left:236px}
 .topbar{height:61px;display:flex;align-items:center;justify-content:space-between;padding:0 34px;background:#fff;border-bottom:1px solid #edf0ed}
@@ -79,8 +79,8 @@ button{cursor:pointer}
 @media(max-width:600px){.sidebar{position:static;width:auto;height:auto;padding:10px 14px;border-right:0;border-bottom:1px solid #e9eeea}.brand{min-height:0;padding:0 5px 8px}.brand-logo{width:115px}.nav-label,.sidebar-bottom{display:none}.main-nav{display:flex;overflow-x:auto}.nav-link{flex:none;height:36px}.main-area{margin-left:0}.topbar{height:48px;padding:0 15px}.today-label{display:none}.page-wrap{padding:23px 15px}}
 /* Readability scale */
 body{font-size:15px}
-.nav-link{font-size:14px}.nav-label,.today-label{font-size:10px}
-.breadcrumb{font-size:12px}.page-eyebrow{font-size:11px}.page-title{font-size:30px}.page-subtitle{font-size:14px}
+.nav-link{font-size:14px}.nav-label,.today-label{font-size:12px;color:#5f6e65}
+.breadcrumb{font-size:12px}.page-eyebrow{font-size:11px}.page-title{font-size:30px}.page-subtitle{font-size:14px;color:#5f6e65}
 .data-table th{font-size:11px}.data-table td{font-size:13px}
 .app-shell .client-name strong,.app-shell .contact-cell span,.app-shell .member strong{font-size:14px!important}
 .app-shell .client-name small,.app-shell .contact-cell small,.app-shell .member small{font-size:12px!important}
