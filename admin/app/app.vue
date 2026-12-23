@@ -15,7 +15,7 @@
       </div>
     </aside>
     <main class="main-area">
-      <header class="topbar"><div class="breadcrumb"><span>Espace de travail</span><span class="crumb-divider">/</span><strong>{{ route.path === '/clients' ? 'Clients' : 'Vue d’ensemble' }}</strong></div></header>
+      <header class="topbar"><div class="breadcrumb"><span>Espace de travail</span><span class="crumb-divider">/</span><strong>{{ route.path === '/clients' ? 'Clients' : route.path === '/managers' ? 'Équipe' : 'Vue d’ensemble' }}</strong></div></header>
       <NuxtPage />
     </main>
   </div>
