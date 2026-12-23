@@ -1,8 +1,8 @@
 <template>
   <div v-if="!isAuthPage" class="app-shell">
     <aside class="sidebar">
-      <NuxtLink to="/" class="brand" aria-label="Accueil Gaou Car">
-        <img class="brand-logo" src="https://images.vogcar.site/images/logo-gaou-car.png" alt="Gaou Car" />
+      <NuxtLink to="/" class="brand" :aria-label="`Accueil ${appName}`">
+        <img class="brand-logo" :src="appLogo" :alt="appName" />
       </NuxtLink>
       <div class="nav-label">ESPACE DE TRAVAIL</div>
       <nav class="main-nav" aria-label="Navigation principale">
@@ -23,6 +23,7 @@
 </template>
 
 <script setup lang="ts">
+const { public: { appName, appLogo } } = useRuntimeConfig()
 const route = useRoute()
 const clientsRefreshRequest = useState('clients-refresh-request', () => 0)
 const managersRefreshRequest = useState('managers-refresh-request', () => 0)

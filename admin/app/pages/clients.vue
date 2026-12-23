@@ -29,7 +29,7 @@
       </div>
 
       <div v-if="error" class="load-error"><div class="error-symbol">!</div><div><strong>Impossible de charger les fiches clients</strong><p>Vérifiez la connexion à la base de données et l’application des migrations clients.</p><button class="secondary-btn" type="button" @click="refresh()">Réessayer</button></div></div>
-      <div v-else-if="showLoading" class="loading-state" role="status" aria-live="polite"><img src="/logo-gaou-car.png" alt="Chargement des clients" /><span>Chargement des fiches clients…</span></div>
+      <div v-else-if="showLoading" class="loading-state" role="status" aria-live="polite"><img :src="appLogo" alt="Chargement des clients" /><span>Chargement des fiches clients…</span></div>
       <div v-else-if="filteredClients.length === 0" class="empty-state">
         <div class="empty-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.25"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M16 5.5a3.25 3.25 0 0 1 0 6.25M17 14a5 5 0 0 1 3.5 4.75"/></svg></div>
         <h3>{{ search || statusFilter || clientTypeFilter || licenseFilter ? 'Aucun client ne correspond à vos filtres' : 'Votre répertoire est prêt' }}</h3>
@@ -193,8 +193,9 @@ const { data: clients, pending, error, refresh } = await useFetch<ClientRecord[]
   server: false,
   default: () => [],
 })
+const { public: { appName, appLogo } } = useRuntimeConfig()
 useHead({
-  title: 'Clients · Gaou Car',
+  title: `Clients · ${appName}`,
   htmlAttrs: { lang: 'fr' },
 })
 const isHydrating = ref(true)

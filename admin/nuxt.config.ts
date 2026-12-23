@@ -31,5 +31,9 @@ export default defineNuxtConfig({
     zohoPass: '',
     appUrl: '',
     session: { maxAge: 60 * 60 * 12 },
+    public: {
+      appName: '',
+      appLogo: '',
+    },
   },
 })

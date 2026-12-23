@@ -3,7 +3,7 @@
     <header class="dashboard-heading">
       <div>
         <div class="page-eyebrow"><span class="eyebrow-line"></span> OPÉRATIONS QUOTIDIENNES</div>
-        <h1 class="page-title">Bonjour, {{ user?.name || 'Aziz Gaou' }}</h1>
+        <h1 class="page-title">Bonjour, {{ user?.name || 'Admin' }}</h1>
         <p class="page-subtitle">{{ todayLabel }}</p>
       </div>
       <div class="dashboard-actions">

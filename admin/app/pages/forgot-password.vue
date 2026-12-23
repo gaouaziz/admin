@@ -1,7 +1,8 @@
 <template>
-  <main class="auth-page"><form class="auth-card" @submit.prevent="submit"><img src="https://images.vogcar.site/images/logo-gaou-car.png" alt="Gaou Car" /><h1>Réinitialiser le mot de passe</h1><p>Indiquez l’adresse e-mail associée à votre compte.</p><p v-if="message" class="notice" role="status">{{ message }}</p><p v-if="error" class="error" role="alert">{{ error }}</p><label>Adresse e-mail<input v-model="email" class="field" type="email" autocomplete="email" required /></label><button class="primary" :disabled="loading">{{ loading ? 'Envoi…' : 'Envoyer le lien' }}</button><NuxtLink to="/login">Retour à la connexion</NuxtLink></form></main>
+  <main class="auth-page"><form class="auth-card" @submit.prevent="submit"><img :src="appLogo" :alt="appName" /><h1>Réinitialiser le mot de passe</h1><p>Indiquez l’adresse e-mail associée à votre compte.</p><p v-if="message" class="notice" role="status">{{ message }}</p><p v-if="error" class="error" role="alert">{{ error }}</p><label>Adresse e-mail<input v-model="email" class="field" type="email" autocomplete="email" required /></label><button class="primary" :disabled="loading">{{ loading ? 'Envoi…' : 'Envoyer le lien' }}</button><NuxtLink to="/login">Retour à la connexion</NuxtLink></form></main>
 </template>
 <script setup lang="ts">
+const { public: { appName, appLogo } } = useRuntimeConfig()
 const email = ref(''); const message = ref(''); const error = ref(''); const loading = ref(false)
 async function submit() { loading.value = true; error.value = ''; try { const result = await $fetch<{ message: string }>('/api/auth/password-reset/request', { method: 'POST', body: { email: email.value } }); message.value = result.message } catch { error.value = 'Impossible d’envoyer le lien pour le moment.' } finally { loading.value = false } }
 </script>
