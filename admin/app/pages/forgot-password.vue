@@ -2,11 +2,10 @@
   <main class="auth-page">
     <div v-if="sent" class="auth-card">
       <img :src="appLogo" :alt="appName" />
-      <h1>Vérifiez votre boîte e-mail</h1>
-      <p class="notice" role="status" aria-live="polite">
-        Si un compte existe pour cette adresse, vous recevrez un lien. Pensez à vérifier vos spams.
+      <h1 ref="confirmationHeading" tabindex="-1">Vérifiez votre boîte e-mail</h1>
+      <p id="reset-status" role="status" aria-live="polite" :class="error ? 'error' : 'notice'">
+        {{ error || 'Si un compte existe pour cette adresse, vous recevrez un lien. Pensez à vérifier vos spams.' }}
       </p>
-      <p v-if="error" class="error" role="alert" aria-live="assertive">{{ error }}</p>
       <button class="primary" type="button" :disabled="loading" @click="submit">
         {{ loading ? 'Envoi…' : 'Renvoyer le lien' }}
       </button>
@@ -23,7 +22,9 @@
         Indiquez votre adresse e-mail. Nous vous enverrons un lien pour choisir un nouveau mot de passe.
       </p>
 
-      <p v-if="error" class="error" role="alert" aria-live="assertive">{{ error }}</p>
+      <p id="reset-status" role="status" aria-live="polite" :class="error ? 'error' : 'sr-status'">
+        {{ error }}
+      </p>
 
       <div class="field-group">
         <label for="reset-email">Adresse e-mail</label>
@@ -56,6 +57,7 @@ const email = ref('')
 const sent = ref(false)
 const error = ref('')
 const loading = ref(false)
+const confirmationHeading = ref<HTMLHeadingElement | null>(null)
 
 async function submit() {
   if (loading.value) return
@@ -67,6 +69,8 @@ async function submit() {
       body: { email: email.value },
     })
     sent.value = true
+    await nextTick()
+    confirmationHeading.value?.focus()
   } catch {
     error.value = 'Impossible d’envoyer le lien pour le moment.'
   } finally {
@@ -166,6 +170,15 @@ async function submit() {
 }
 .back-link:hover {
   text-decoration: underline;
+}
+.sr-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
 }
 .error {
   margin: 0;
