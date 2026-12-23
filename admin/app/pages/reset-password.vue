@@ -16,10 +16,11 @@
       <p v-if="message" class="notice" role="status" aria-live="polite">{{ message }}</p>
       <p v-if="error" class="error" role="alert" aria-live="assertive">{{ error }}</p>
 
-      <label>
-        <span>Nouveau mot de passe</span>
+      <div class="field-group">
+        <label for="new-password">Nouveau mot de passe</label>
         <div class="field-wrap">
           <input
+            id="new-password"
             v-model="password"
             class="field"
             :type="showPassword ? 'text' : 'password'"
@@ -31,21 +32,22 @@
           <button
             class="toggle-btn"
             type="button"
-            :aria-pressed="showPassword"
+            :aria-label="showPassword ? 'Masquer le nouveau mot de passe' : 'Afficher le nouveau mot de passe'"
             @click="showPassword = !showPassword"
           >
             {{ showPassword ? 'Masquer' : 'Afficher' }}
           </button>
         </div>
-        <small id="password-rule" class="field-hint" :class="{ valid: password.length >= 12 }">
+        <p id="password-rule" class="field-hint" :class="{ valid: password.length >= 12 }">
           {{ password.length >= 12 ? '✓ 12 caractères minimum' : '12 caractères minimum' }}
-        </small>
-      </label>
+        </p>
+      </div>
 
-      <label>
-        <span>Confirmer le mot de passe</span>
+      <div class="field-group">
+        <label for="confirm-password">Confirmer le mot de passe</label>
         <div class="field-wrap">
           <input
+            id="confirm-password"
             v-model="confirmation"
             class="field"
             :type="showConfirmation ? 'text' : 'password'"
@@ -57,21 +59,21 @@
           <button
             class="toggle-btn"
             type="button"
-            :aria-pressed="showConfirmation"
+            :aria-label="showConfirmation ? 'Masquer la confirmation' : 'Afficher la confirmation'"
             @click="showConfirmation = !showConfirmation"
           >
             {{ showConfirmation ? 'Masquer' : 'Afficher' }}
           </button>
         </div>
-        <small
-          v-if="confirmation"
+        <p
           id="password-match"
           class="field-hint"
-          :class="{ valid: passwordsMatch, invalid: !passwordsMatch }"
+          aria-live="polite"
+          :class="{ valid: confirmation && passwordsMatch, invalid: confirmation && !passwordsMatch }"
         >
-          {{ passwordsMatch ? '✓ Les mots de passe correspondent' : 'Les mots de passe ne correspondent pas' }}
-        </small>
-      </label>
+          {{ confirmation ? (passwordsMatch ? '✓ Les mots de passe correspondent' : 'Les mots de passe ne correspondent pas') : '' }}
+        </p>
+      </div>
 
       <button class="primary" :disabled="loading">
         {{ loading ? 'Enregistrement…' : 'Enregistrer le mot de passe' }}
@@ -155,9 +157,11 @@ async function submit() {
   font-size: 14px;
   line-height: 1.5;
 }
-.auth-card label {
+.field-group {
   display: grid;
   gap: 7px;
+}
+.auth-card label {
   color: #3f4d44;
   font-size: 13px;
   font-weight: 600;
@@ -180,9 +184,9 @@ async function submit() {
 }
 .toggle-btn {
   position: absolute;
-  right: 6px;
-  min-height: 34px;
-  padding: 0 10px;
+  right: 2px;
+  min-height: 44px;
+  padding: 0 12px;
   border: 0;
   border-radius: 5px;
   background: transparent;
@@ -197,6 +201,8 @@ async function submit() {
   color: #1f2b24;
 }
 .field-hint {
+  margin: 0;
+  min-height: 16px;
   font-size: 12px;
   font-weight: 500;
   color: #5f6e65;
