@@ -717,6 +717,8 @@ export const ClientScalarFieldEnum = {
   email: 'email',
   clientType: 'clientType',
   nationalityLanguage: 'nationalityLanguage',
+  iceNumber: 'iceNumber',
+  contactPerson: 'contactPerson',
   driversLicenseNumber: 'driversLicenseNumber',
   idCardPassportNumber: 'idCardPassportNumber',
   licenseExpiryDate: 'licenseExpiryDate',

@@ -32,6 +32,8 @@ export type ClientMinAggregateOutputType = {
   email: string | null
   clientType: string | null
   nationalityLanguage: string | null
+  iceNumber: string | null
+  contactPerson: string | null
   driversLicenseNumber: string | null
   idCardPassportNumber: string | null
   licenseExpiryDate: Date | null
@@ -52,6 +54,8 @@ export type ClientMaxAggregateOutputType = {
   email: string | null
   clientType: string | null
   nationalityLanguage: string | null
+  iceNumber: string | null
+  contactPerson: string | null
   driversLicenseNumber: string | null
   idCardPassportNumber: string | null
   licenseExpiryDate: Date | null
@@ -72,6 +76,8 @@ export type ClientCountAggregateOutputType = {
   email: number
   clientType: number
   nationalityLanguage: number
+  iceNumber: number
+  contactPerson: number
   driversLicenseNumber: number
   idCardPassportNumber: number
   licenseExpiryDate: number
@@ -95,6 +101,8 @@ export type ClientMinAggregateInputType = {
   email?: true
   clientType?: true
   nationalityLanguage?: true
+  iceNumber?: true
+  contactPerson?: true
   driversLicenseNumber?: true
   idCardPassportNumber?: true
   licenseExpiryDate?: true
@@ -115,6 +123,8 @@ export type ClientMaxAggregateInputType = {
   email?: true
   clientType?: true
   nationalityLanguage?: true
+  iceNumber?: true
+  contactPerson?: true
   driversLicenseNumber?: true
   idCardPassportNumber?: true
   licenseExpiryDate?: true
@@ -135,6 +145,8 @@ export type ClientCountAggregateInputType = {
   email?: true
   clientType?: true
   nationalityLanguage?: true
+  iceNumber?: true
+  contactPerson?: true
   driversLicenseNumber?: true
   idCardPassportNumber?: true
   licenseExpiryDate?: true
@@ -229,6 +241,8 @@ export type ClientGroupByOutputType = {
   email: string | null
   clientType: string | null
   nationalityLanguage: string | null
+  iceNumber: string | null
+  contactPerson: string | null
   driversLicenseNumber: string | null
   idCardPassportNumber: string | null
   licenseExpiryDate: Date | null
@@ -271,6 +285,8 @@ export type ClientWhereInput = {
   email?: Prisma.StringNullableFilter<"Client"> | string | null
   clientType?: Prisma.StringNullableFilter<"Client"> | string | null
   nationalityLanguage?: Prisma.StringNullableFilter<"Client"> | string | null
+  iceNumber?: Prisma.StringNullableFilter<"Client"> | string | null
+  contactPerson?: Prisma.StringNullableFilter<"Client"> | string | null
   driversLicenseNumber?: Prisma.StringNullableFilter<"Client"> | string | null
   idCardPassportNumber?: Prisma.StringNullableFilter<"Client"> | string | null
   licenseExpiryDate?: Prisma.DateTimeNullableFilter<"Client"> | Date | string | null
@@ -292,6 +308,8 @@ export type ClientOrderByWithRelationInput = {
   email?: Prisma.SortOrderInput | Prisma.SortOrder
   clientType?: Prisma.SortOrderInput | Prisma.SortOrder
   nationalityLanguage?: Prisma.SortOrderInput | Prisma.SortOrder
+  iceNumber?: Prisma.SortOrderInput | Prisma.SortOrder
+  contactPerson?: Prisma.SortOrderInput | Prisma.SortOrder
   driversLicenseNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   idCardPassportNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   licenseExpiryDate?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -316,6 +334,8 @@ export type ClientWhereUniqueInput = Prisma.AtLeast<{
   email?: Prisma.StringNullableFilter<"Client"> | string | null
   clientType?: Prisma.StringNullableFilter<"Client"> | string | null
   nationalityLanguage?: Prisma.StringNullableFilter<"Client"> | string | null
+  iceNumber?: Prisma.StringNullableFilter<"Client"> | string | null
+  contactPerson?: Prisma.StringNullableFilter<"Client"> | string | null
   driversLicenseNumber?: Prisma.StringNullableFilter<"Client"> | string | null
   idCardPassportNumber?: Prisma.StringNullableFilter<"Client"> | string | null
   licenseExpiryDate?: Prisma.DateTimeNullableFilter<"Client"> | Date | string | null
@@ -337,6 +357,8 @@ export type ClientOrderByWithAggregationInput = {
   email?: Prisma.SortOrderInput | Prisma.SortOrder
   clientType?: Prisma.SortOrderInput | Prisma.SortOrder
   nationalityLanguage?: Prisma.SortOrderInput | Prisma.SortOrder
+  iceNumber?: Prisma.SortOrderInput | Prisma.SortOrder
+  contactPerson?: Prisma.SortOrderInput | Prisma.SortOrder
   driversLicenseNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   idCardPassportNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   licenseExpiryDate?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -364,6 +386,8 @@ export type ClientScalarWhereWithAggregatesInput = {
   email?: Prisma.StringNullableWithAggregatesFilter<"Client"> | string | null
   clientType?: Prisma.StringNullableWithAggregatesFilter<"Client"> | string | null
   nationalityLanguage?: Prisma.StringNullableWithAggregatesFilter<"Client"> | string | null
+  iceNumber?: Prisma.StringNullableWithAggregatesFilter<"Client"> | string | null
+  contactPerson?: Prisma.StringNullableWithAggregatesFilter<"Client"> | string | null
   driversLicenseNumber?: Prisma.StringNullableWithAggregatesFilter<"Client"> | string | null
   idCardPassportNumber?: Prisma.StringNullableWithAggregatesFilter<"Client"> | string | null
   licenseExpiryDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Client"> | Date | string | null
@@ -385,6 +409,8 @@ export type ClientCreateInput = {
   email?: string | null
   clientType?: string | null
   nationalityLanguage?: string | null
+  iceNumber?: string | null
+  contactPerson?: string | null
   driversLicenseNumber?: string | null
   idCardPassportNumber?: string | null
   licenseExpiryDate?: Date | string | null
@@ -406,6 +432,8 @@ export type ClientUncheckedCreateInput = {
   email?: string | null
   clientType?: string | null
   nationalityLanguage?: string | null
+  iceNumber?: string | null
+  contactPerson?: string | null
   driversLicenseNumber?: string | null
   idCardPassportNumber?: string | null
   licenseExpiryDate?: Date | string | null
@@ -427,6 +455,8 @@ export type ClientUpdateInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nationalityLanguage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  iceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPerson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   driversLicenseNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idCardPassportNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   licenseExpiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -448,6 +478,8 @@ export type ClientUncheckedUpdateInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nationalityLanguage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  iceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPerson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   driversLicenseNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idCardPassportNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   licenseExpiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -469,6 +501,8 @@ export type ClientCreateManyInput = {
   email?: string | null
   clientType?: string | null
   nationalityLanguage?: string | null
+  iceNumber?: string | null
+  contactPerson?: string | null
   driversLicenseNumber?: string | null
   idCardPassportNumber?: string | null
   licenseExpiryDate?: Date | string | null
@@ -490,6 +524,8 @@ export type ClientUpdateManyMutationInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nationalityLanguage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  iceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPerson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   driversLicenseNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idCardPassportNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   licenseExpiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -511,6 +547,8 @@ export type ClientUncheckedUpdateManyInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nationalityLanguage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  iceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPerson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   driversLicenseNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idCardPassportNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   licenseExpiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -532,6 +570,8 @@ export type ClientCountOrderByAggregateInput = {
   email?: Prisma.SortOrder
   clientType?: Prisma.SortOrder
   nationalityLanguage?: Prisma.SortOrder
+  iceNumber?: Prisma.SortOrder
+  contactPerson?: Prisma.SortOrder
   driversLicenseNumber?: Prisma.SortOrder
   idCardPassportNumber?: Prisma.SortOrder
   licenseExpiryDate?: Prisma.SortOrder
@@ -553,6 +593,8 @@ export type ClientMaxOrderByAggregateInput = {
   email?: Prisma.SortOrder
   clientType?: Prisma.SortOrder
   nationalityLanguage?: Prisma.SortOrder
+  iceNumber?: Prisma.SortOrder
+  contactPerson?: Prisma.SortOrder
   driversLicenseNumber?: Prisma.SortOrder
   idCardPassportNumber?: Prisma.SortOrder
   licenseExpiryDate?: Prisma.SortOrder
@@ -573,6 +615,8 @@ export type ClientMinOrderByAggregateInput = {
   email?: Prisma.SortOrder
   clientType?: Prisma.SortOrder
   nationalityLanguage?: Prisma.SortOrder
+  iceNumber?: Prisma.SortOrder
+  contactPerson?: Prisma.SortOrder
   driversLicenseNumber?: Prisma.SortOrder
   idCardPassportNumber?: Prisma.SortOrder
   licenseExpiryDate?: Prisma.SortOrder
@@ -595,6 +639,8 @@ export type ClientSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   email?: boolean
   clientType?: boolean
   nationalityLanguage?: boolean
+  iceNumber?: boolean
+  contactPerson?: boolean
   driversLicenseNumber?: boolean
   idCardPassportNumber?: boolean
   licenseExpiryDate?: boolean
@@ -616,6 +662,8 @@ export type ClientSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   email?: boolean
   clientType?: boolean
   nationalityLanguage?: boolean
+  iceNumber?: boolean
+  contactPerson?: boolean
   driversLicenseNumber?: boolean
   idCardPassportNumber?: boolean
   licenseExpiryDate?: boolean
@@ -637,6 +685,8 @@ export type ClientSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   email?: boolean
   clientType?: boolean
   nationalityLanguage?: boolean
+  iceNumber?: boolean
+  contactPerson?: boolean
   driversLicenseNumber?: boolean
   idCardPassportNumber?: boolean
   licenseExpiryDate?: boolean
@@ -658,6 +708,8 @@ export type ClientSelectScalar = {
   email?: boolean
   clientType?: boolean
   nationalityLanguage?: boolean
+  iceNumber?: boolean
+  contactPerson?: boolean
   driversLicenseNumber?: boolean
   idCardPassportNumber?: boolean
   licenseExpiryDate?: boolean
@@ -671,7 +723,7 @@ export type ClientSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ClientOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "notionPageId" | "name" | "phone" | "email" | "clientType" | "nationalityLanguage" | "driversLicenseNumber" | "idCardPassportNumber" | "licenseExpiryDate" | "documents" | "source" | "clientStatus" | "notes" | "notionLastEditedTime" | "syncState" | "createdAt" | "updatedAt", ExtArgs["result"]["client"]>
+export type ClientOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "notionPageId" | "name" | "phone" | "email" | "clientType" | "nationalityLanguage" | "iceNumber" | "contactPerson" | "driversLicenseNumber" | "idCardPassportNumber" | "licenseExpiryDate" | "documents" | "source" | "clientStatus" | "notes" | "notionLastEditedTime" | "syncState" | "createdAt" | "updatedAt", ExtArgs["result"]["client"]>
 
 export type $ClientPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Client"
@@ -684,6 +736,8 @@ export type $ClientPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     email: string | null
     clientType: string | null
     nationalityLanguage: string | null
+    iceNumber: string | null
+    contactPerson: string | null
     driversLicenseNumber: string | null
     idCardPassportNumber: string | null
     licenseExpiryDate: Date | null
@@ -1125,6 +1179,8 @@ export interface ClientFieldRefs {
   readonly email: Prisma.FieldRef<"Client", 'String'>
   readonly clientType: Prisma.FieldRef<"Client", 'String'>
   readonly nationalityLanguage: Prisma.FieldRef<"Client", 'String'>
+  readonly iceNumber: Prisma.FieldRef<"Client", 'String'>
+  readonly contactPerson: Prisma.FieldRef<"Client", 'String'>
   readonly driversLicenseNumber: Prisma.FieldRef<"Client", 'String'>
   readonly idCardPassportNumber: Prisma.FieldRef<"Client", 'String'>
   readonly licenseExpiryDate: Prisma.FieldRef<"Client", 'DateTime'>
