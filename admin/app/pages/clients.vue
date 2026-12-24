@@ -83,7 +83,7 @@
                 <div class="form-field" :class="{ 'field-invalid': fieldErrors.contactPerson }"><label class="form-label" for="client-contact-person">Personne à contacter <span v-if="isRequired('contactPerson')" class="required">*</span></label><input id="client-contact-person" v-model="form.contactPerson" class="form-control" autocomplete="name" maxlength="100" placeholder="Nom du contact principal" @input="clearFieldError('contactPerson')" @blur="validateField('contactPerson')" /><small v-if="fieldErrors.contactPerson" class="field-error">{{ fieldErrors.contactPerson }}</small></div>
               </template>
               <div class="form-field" :class="{ 'field-invalid': fieldErrors.driversLicenseNumber }"><label class="form-label" for="client-license">Numéro de permis de conduire <span v-if="isRequired('driversLicenseNumber')" class="required">*</span></label><input id="client-license" v-model="form.driversLicenseNumber" class="form-control" maxlength="30" placeholder="Numéro de permis" @input="clearFieldError('driversLicenseNumber')" @blur="validateField('driversLicenseNumber')" /><small v-if="fieldErrors.driversLicenseNumber" class="field-error">{{ fieldErrors.driversLicenseNumber }}</small></div>
-              <div class="form-field" :class="{ 'field-invalid': fieldErrors.licenseExpiryDate }"><label class="form-label" for="client-license-expiry">Date d’expiration du permis <span v-if="isRequired('licenseExpiryDate')" class="required">*</span></label><input id="client-license-expiry" v-model="licenseExpiryDisplay" class="form-control" type="text" inputmode="numeric" placeholder="jj/mm/aaaa" maxlength="10" @input="clearFieldError('licenseExpiryDate')" @blur="validateField('licenseExpiryDate')" /><small v-if="fieldErrors.licenseExpiryDate" class="field-error">{{ fieldErrors.licenseExpiryDate }}</small></div>
+              <div class="form-field" :class="{ 'field-invalid': fieldErrors.licenseExpiryDate }"><label class="form-label" for="client-license-expiry">Date d’expiration du permis <span v-if="isRequired('licenseExpiryDate')" class="required">*</span></label><input id="client-license-expiry" v-model="form.licenseExpiryDate" class="form-control" type="date" lang="fr-FR" :min="todayInMorocco()" :max="maxLicenseExpiryDate()" @change="clearFieldError('licenseExpiryDate'); validateField('licenseExpiryDate')" /><small v-if="fieldErrors.licenseExpiryDate" class="field-error">{{ fieldErrors.licenseExpiryDate }}</small></div>
               <div class="form-field" :class="{ 'field-invalid': fieldErrors.idCardPassportNumber }"><label class="form-label" for="client-id-number">N° CIN / passeport <span v-if="isRequired('idCardPassportNumber')" class="required">*</span></label><input id="client-id-number" v-model="form.idCardPassportNumber" class="form-control" maxlength="30" placeholder="Numéro du document" @input="clearFieldError('idCardPassportNumber')" @blur="validateField('idCardPassportNumber')" /><small v-if="fieldErrors.idCardPassportNumber" class="field-error">{{ fieldErrors.idCardPassportNumber }}</small></div>
               <div class="form-field">
                 <label class="form-label" for="client-source">Origine</label>
@@ -250,10 +250,6 @@ function validateField(field: string) {
     const val = form.licenseExpiryDate
     if (isRequired('licenseExpiryDate') && !val) fieldErrors.licenseExpiryDate = 'La date d’expiration du permis est requise.'
     else if (val) {
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(val) || new Date(`${val}T00:00:00Z`).toISOString().slice(0, 10) !== val) {
-        fieldErrors.licenseExpiryDate = 'Saisissez une date valide au format jj/mm/aaaa.'
-        return
-      }
       const year = Number(val.slice(0, 4))
       const maxYear = new Date().getFullYear() + 15
       if (year > maxYear) fieldErrors.licenseExpiryDate = `La date d’expiration ne peut pas dépasser ${maxYear}.`
@@ -295,16 +291,6 @@ const detailsClient = ref<ClientRecord | null>(null)
 const documentInput = ref<HTMLInputElement | null>(null)
 const blankForm = (): ClientForm => ({ name: '', phone: '', email: '', clientType: '', nationalityLanguage: '', iceNumber: '', contactPerson: '', driversLicenseNumber: '', idCardPassportNumber: '', licenseExpiryDate: '', source: 'BACKOFFICE', clientStatus: '', notes: '' })
 const form = reactive<ClientForm>(blankForm())
-const licenseExpiryDisplay = computed({
-  get: () => {
-    const match = form.licenseExpiryDate.match(/^(\d{4})-(\d{2})-(\d{2})$/)
-    return match ? `${match[3]}/${match[2]}/${match[1]}` : form.licenseExpiryDate
-  },
-  set: (value: string) => {
-    const match = value.match(/^(\d{2})\/(\d{2})\/(\d{4})$/)
-    form.licenseExpiryDate = match ? `${match[3]}-${match[2]}-${match[1]}` : value
-  },
-})
 
 watch(clientsRefreshRequest, () => { void refresh() })
 watch(() => route.query, (query) => {
